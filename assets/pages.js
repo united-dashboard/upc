@@ -23,6 +23,17 @@
     return null;
   }
 
+  // every screen other than the sales dashboard: its "back / close" button returns to the sales dashboard
+  var BACK_RE=/^([✕×]\s*)?(رجوع(\s+للداشبورد)?|Back( to dashboard)?|إغلاق|Close)$/i;
+  if(PAGE!=='sales'){
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('button,a');
+      if(!b) return;
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      if(BACK_RE.test(t)){ e.preventDefault(); e.stopPropagation(); location.replace('sales.html'); }
+    },true);
+  }
+
   // the old "restore last screen" memory is replaced by the page URL itself
   try{ localStorage.removeItem('up_nav'); }catch(e){}
   if(PAGE!=='count'){ try{ localStorage.removeItem('up_resume'); }catch(e){} }
