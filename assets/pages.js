@@ -42,13 +42,21 @@
     location.href=PAGES[k];
   },true);
 
+  // admin page: open the admin screen as soon as the app function is ready
+  function openAdmin(){
+    var n=0, a=setInterval(function(){
+      n++; if(n>100){clearInterval(a);return}
+      if(typeof window.targetAdminOpen==='function'){ clearInterval(a); try{ window.targetAdminOpen(); }catch(e){ console.error(e) } }
+    },300);
+  }
+
   // once the dashboard is visible, open this page's screen
   var tries=0, t=setInterval(function(){
     tries++; if(tries>150){clearInterval(t);return}
     var d=document.getElementById('dashboard');
     if(!d||!d.classList.contains('show')) return;
     clearInterval(t);
-    if(PAGE==='admin'){ setTimeout(function(){ if(window.targetAdminOpen) window.targetAdminOpen(); },800); return; }
+    if(PAGE==='admin'){ openAdmin(); return; }
     var el=Array.prototype.slice.call(document.querySelectorAll('.sd-item,.topbar-nav-btn')).filter(function(x){return keyOf(x)===PAGE})[0];
     if(el) setTimeout(function(){ el.click(); },700);
   },300);
