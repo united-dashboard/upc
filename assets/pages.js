@@ -46,7 +46,17 @@
   function openAdmin(){
     var n=0, a=setInterval(function(){
       n++; if(n>100){clearInterval(a);return}
-      if(typeof window.targetAdminOpen==='function'){ clearInterval(a); try{ window.targetAdminOpen(); }catch(e){ console.error(e) } }
+      if(typeof window.targetAdminOpen==='function'){ clearInterval(a); try{ window.targetAdminOpen(); }catch(e){ console.error(e) } watchAdminClose(); }
+    },300);
+  }
+  // when the admin screen is closed, leave this page and go to the sales dashboard
+  function watchAdminClose(){
+    var seenOpen=false, w=setInterval(function(){
+      var m=document.getElementById('targetAdminModal');
+      if(!m) return;
+      var shown=getComputedStyle(m).display!=='none' && m.offsetParent!==null || getComputedStyle(m).display==='flex';
+      if(shown) seenOpen=true;
+      else if(seenOpen){ clearInterval(w); location.replace('sales.html'); }
     },300);
   }
 
