@@ -29,6 +29,7 @@
   function goSales(){ location.replace('sales.html'); }
   if(PAGE!=='sales'){
     document.addEventListener('click',function(e){
+      if(!e.isTrusted) return;
       var b=e.target.closest&&e.target.closest('button,a,[role=button]');
       if(!b) return;
       var t=(b.textContent||'').replace(/\s+/g,' ').trim();
@@ -36,14 +37,6 @@
         e.preventDefault(); e.stopPropagation(); goSales();
       }
     },true);
-    try{ window.history.back=goSales; }catch(e){}
-    // Smart Count overlay: when it closes, go to the sales dashboard
-    var scSeen=false, scW=setInterval(function(){
-      var sc=document.getElementById('sc'); if(!sc) return;
-      var shown=sc.style.display==='block'||sc.style.display==='flex';
-      if(shown) scSeen=true;
-      else if(scSeen){ clearInterval(scW); goSales(); }
-    },300);
   }
 
   // the old "restore last screen" memory is replaced by the page URL itself
@@ -57,6 +50,7 @@
 
   // clicking a screen in the menu opens its own page
   document.addEventListener('click',function(e){
+    if(!e.isTrusted) return;
     var el=e.target.closest&&e.target.closest('.sd-item,.topbar-nav-btn');
     if(!el) return;
     var k=keyOf(el);
