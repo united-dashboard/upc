@@ -23,6 +23,17 @@
     return null;
   }
 
+  // every screen other than the sales dashboard: its "back / close" button returns to the sales dashboard
+  var BACK_RE=/^([✕×→←]\s*)?(رجوع(\s+للداشبورد(\s+الرئيسي)?)?|Back( to dashboard)?|إغلاق|Close)$/i;
+  if(PAGE!=='sales'){
+    document.addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('button,a');
+      if(!b) return;
+      var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+      if(BACK_RE.test(t)){ e.preventDefault(); e.stopPropagation(); location.replace('sales.html'); }
+    },true);
+  }
+
   // the old "restore last screen" memory is replaced by the page URL itself
   try{ localStorage.removeItem('up_nav'); }catch(e){}
   if(PAGE!=='count'){ try{ localStorage.removeItem('up_resume'); }catch(e){} }
@@ -42,13 +53,31 @@
     location.href=PAGES[k];
   },true);
 
+  // admin page: open the admin screen as soon as the app function is ready
+  function openAdmin(){
+    var n=0, a=setInterval(function(){
+      n++; if(n>100){clearInterval(a);return}
+      if(typeof window.targetAdminOpen==='function'){ clearInterval(a); try{ window.targetAdminOpen(); }catch(e){ console.error(e) } watchAdminClose(); }
+    },300);
+  }
+  // when the admin screen is closed, leave this page and go to the sales dashboard
+  function watchAdminClose(){
+    var seenOpen=false, w=setInterval(function(){
+      var m=document.getElementById('targetAdminModal');
+      if(!m) return;
+      var shown=getComputedStyle(m).display!=='none' && m.offsetParent!==null || getComputedStyle(m).display==='flex';
+      if(shown) seenOpen=true;
+      else if(seenOpen){ clearInterval(w); location.replace('sales.html'); }
+    },300);
+  }
+
   // once the dashboard is visible, open this page's screen
   var tries=0, t=setInterval(function(){
     tries++; if(tries>150){clearInterval(t);return}
     var d=document.getElementById('dashboard');
     if(!d||!d.classList.contains('show')) return;
     clearInterval(t);
-    if(PAGE==='admin'){ setTimeout(function(){ if(window.targetAdminOpen) window.targetAdminOpen(); },800); return; }
+    if(PAGE==='admin'){ openAdmin(); return; }
     var el=Array.prototype.slice.call(document.querySelectorAll('.sd-item,.topbar-nav-btn')).filter(function(x){return keyOf(x)===PAGE})[0];
     if(el) setTimeout(function(){ el.click(); },700);
   },300);
