@@ -965,7 +965,10 @@
   function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
   function fmt(n){ return (Math.round((n||0)*100)/100).toLocaleString('en-US'); }
   function rows(){ var ds=(typeof currentDataset!=='undefined')?currentDataset:null; return (ds&&ds.allRows)||[]; }
-  function nr(r){ return r._norm||null; }
+  function nr(r){
+    if(r._norm) return r._norm;
+    try{ return (typeof normalizeRow==='function') ? normalizeRow(r) : null; }catch(e){ return null; }
+  }
   function gtinOf(r){ for(var k in r){ if(k.trim().toUpperCase()==='GTIN') return String(r[k]||''); } return ''; }
   function matches(r,code){ var c=String(code).trim().toLowerCase(), n=nr(r)||{}; return (n.matNum||'').toLowerCase()===c || gtinOf(r).toLowerCase()===c || (n.prodName||'').toLowerCase().indexOf(c)>-1; }
   function cfg(){ return window.DS_CFG||{show:{},showPh:{},items:[]}; }
