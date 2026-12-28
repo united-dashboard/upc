@@ -2261,3 +2261,13 @@ body #exec#exec .cmT i{background:#fff!important;border-radius:12px;padding:1px 
 #repDrawer td,#grpDrawer td,#grpCard td{color:#23306e!important;border-color:#d3e4ec!important}
 #repDrawer .btn-primary,#grpDrawer .btn-primary,#grpCard .btn-primary{background:#14a08c!important;border-color:#14a08c!important;color:#fff!important}
 #repDrawer select,#repDrawer input,#grpDrawer select,#grpDrawer input,#grpCard select,#grpCard input{background:#fff!important;color:#23306e!important;border:1px solid #d3e4ec!important}
+
+/* ===== Daily Sales tables: same look as Code groups, Cairo, bolder ===== */
+:is(#dsWrap,#dsWrapExport) .ds-tblcard{background:#fff!important;border:1px solid #d3e4ec!important;border-radius:14px!important;box-shadow:none!important;padding:10px!important;overflow:hidden!important}
+:is(#dsWrap,#dsWrapExport) .ds-tbl-hd{background:none!important;color:#23306e!important;border:0!important;padding:2px 4px 8px!important;text-align:start!important;font:800 15px 'Cairo',sans-serif!important}
+:is(#dsWrap,#dsWrapExport) .ds-tbl-body{padding:0!important;overflow-x:auto!important}
+:is(#dsWrap,#dsWrapExport) table.ds-table{width:100%!important;border-collapse:collapse!important;border-spacing:0!important}
+:is(#dsWrap,#dsWrapExport) table.ds-table :is(th,td){font-family:'Cairo',sans-serif!important;text-align:start!important;border:0!important;font-variant-numeric:tabular-nums}
+:is(#dsWrap,#dsWrapExport) table.ds-table th{background:#23306e!important;color:#fff!important;font-size:12px!important;font-weight:800!important;padding:6px 8px!important;border-bottom:2px solid #f29420!important}
+:is(#dsWrap,#dsWrapExport) table.ds-table td{background:#fff!important;color:#23306e!important;font-size:13px!important;font-weight:700!important;padding:7px 8px!important;border-bottom:1px solid #d3e4ec!important}
+:is(#dsWrap,#dsWrapExport) table.ds-table tr.ds-tr-total td{font-weight:800!important;border-top:2px solid #d3e4ec!important}
