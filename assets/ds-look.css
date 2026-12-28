@@ -1,0 +1,209 @@
+/* ==========================================================================
+   United Pharmacy — Daily Sales redesigned screen + company theme
+   assets/ds-look.css  (load AFTER app.css)
+   Company palette: navy #0a1f44 · teal #0f9d91 · mint #e6f6f4 ·
+   orange #f97316 · peach #fef3e7 · bg #f4f8fb · border #cfe3ec
+   ========================================================================== */
+
+/* ============================== 1) DAILY SALES SCREEN ============================== */
+#dsWrap,#dsWrapExport{background:#f4f8fb;color:#0a1f44;font-family:'Cairo','Almarai','Inter','Segoe UI',system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+#dsWrap{position:fixed;inset:0;z-index:400;overflow-y:auto;display:block}
+#dsWrap[hidden]{display:none!important}
+#dsWrap *,#dsWrapExport *{box-sizing:border-box}
+#dsWrapExport{position:absolute;top:0;left:0;width:1180px;overflow:visible;pointer-events:none;z-index:-1}
+
+/* ---- top navy bar (logo + language + back) ---- */
+#dsWrap .ds-topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0a1f44;border-bottom:3px solid #0f9d91;padding:10px 22px;box-shadow:0 8px 26px rgba(10,31,68,.30)}
+#dsWrap .ds-brand{display:flex;align-items:center;gap:12px;min-width:0}
+#dsWrap .ds-brand img{height:46px;width:auto;max-width:190px;object-fit:contain;border-radius:10px;background:#fff;padding:4px}
+#dsWrap .ds-brand-text b{display:block;color:#fff;font-size:17px;font-weight:800;line-height:1.25}
+#dsWrap .ds-brand-text small{display:block;color:#2dd4bf;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+#dsWrap .ds-topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---- buttons ---- */
+#dsWrap .ds-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:10px;padding:9px 15px;font:700 13px 'Cairo','Segoe UI',system-ui,sans-serif;cursor:pointer;transition:filter .15s ease,transform .06s ease;line-height:1.2}
+#dsWrap .ds-btn:active{transform:translateY(1px)}
+#dsWrap .ds-btn-ghost{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.28)}
+#dsWrap .ds-btn-ghost:hover{background:rgba(255,255,255,.20)}
+#dsWrap .ds-btn-teal{background:linear-gradient(135deg,#0f9d91,#0b4a57);color:#fff;box-shadow:0 4px 14px rgba(15,157,145,.35)}
+#dsWrap .ds-btn-teal:hover{filter:brightness(1.06)}
+#dsWrap .ds-btn-outline{background:#fff;color:#0f9d91;border-color:#0f9d91}
+#dsWrap .ds-btn-outline:hover{background:#e6f6f4}
+#dsWrap .ds-btn-navy{background:#0a1f44;color:#fff;box-shadow:0 4px 14px rgba(10,31,68,.30)}
+#dsWrap .ds-btn-navy:hover{filter:brightness(1.25)}
+
+/* ---- shell ---- */
+#dsWrap .ds-shell{max-width:1180px;margin:0 auto;padding:16px 22px 0}
+
+/* ---- header row: navy title pill + white date card ---- */
+#dsWrap .ds-headrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 12px}
+#dsWrap .ds-title-pill{display:inline-flex;align-items:center;gap:10px;background:#0a1f44;color:#fff;border-radius:12px;padding:12px 24px;font-size:21px;font-weight:800;letter-spacing:.3px;box-shadow:0 10px 24px rgba(10,31,68,.25)}
+#dsWrap .ds-title-pill .ds-title-ic{font-size:21px;line-height:1}
+#dsWrap .ds-datecard{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid #cfe3ec;border-radius:12px;padding:12px 20px;font-weight:800;color:#0a1f44;box-shadow:0 5px 14px rgba(10,31,68,.10);min-width:215px;justify-content:center}
+#dsWrap .ds-datecard b{font-variant-numeric:tabular-nums;letter-spacing:.5px;font-size:17px}
+#dsWrap .ds-datecard .ds-chev{color:#0f9d91;font-size:13px}
+
+/* ---- toolbar ---- */
+#dsWrap .ds-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+/* ---- info banner (zero-sales items hidden) ---- */
+#dsWrap .ds-banner{display:flex;align-items:center;gap:10px;background:#e6f6f4;border:1px solid #9fdcd2;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;color:#0a1f44;margin-bottom:18px}
+#dsWrap .ds-info-ic{flex:0 0 22px;height:22px;width:22px;border-radius:50%;background:#0f9d91;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal;font-weight:800}
+
+/* ---- summary KPI cards (reference style) ---- */
+#dsWrap .ds-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:6px}
+#dsWrap .ds-sum{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #cfe3ec;border-radius:14px;padding:16px 18px;box-shadow:0 5px 16px rgba(10,31,68,.09);overflow:hidden}
+#dsWrap .ds-sum::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:6px;background:#0f9d91}
+#dsWrap .ds-sum.orange::before{background:#f97316}
+#dsWrap .ds-sum-ic{flex:0 0 58px;height:58px;width:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;background:#e6f6f4}
+#dsWrap .ds-sum.orange .ds-sum-ic{background:#fef3e7}
+#dsWrap .ds-sum-tx{min-width:0}
+#dsWrap .ds-sum-tx span{display:block;font-weight:800;color:#0a1f44;font-size:14.5px;margin-bottom:2px}
+#dsWrap .ds-sum-tx b{display:block;font-size:30px;font-weight:800;color:#0a1f44;line-height:1.2}
+#dsWrap .ds-sum-tx b small{font-size:14px;color:#4b6785;font-weight:700}
+
+/* ---- section titles ---- */
+#dsWrap .ds-sec-title{display:flex;align-items:center;gap:10px;color:#0f9d91;font-weight:800;font-size:17.5px;margin:20px 0 12px}
+#dsWrap .ds-sec-title::after{content:'';flex:1;height:3px;border-radius:3px;background:linear-gradient(to left,rgba(15,157,145,.40),rgba(15,157,145,0))}
+#dsWrap .ds-sec-title .ds-date-tag{background:#0a1f44;color:#fff;font-size:12px;border-radius:8px;padding:3px 10px;font-variant-numeric:tabular-nums}
+
+/* ---- KPI cards (LAST DAY / MONTH TO DATE) ---- */
+#dsWrap .ds-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+#dsWrap .ds-kpi{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #cfe3ec;border-radius:12px;padding:12px 14px;box-shadow:0 3px 12px rgba(10,31,68,.07);overflow:hidden}
+#dsWrap .ds-kpi::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:#0f9d91}
+#dsWrap .ds-kpi.orange::before{background:#f97316}
+#dsWrap .ds-kpi-ic{flex:0 0 44px;height:44px;width:44px;border-radius:50%;background:#e6f6f4;display:flex;align-items:center;justify-content:center;font-size:20px}
+#dsWrap .ds-kpi.orange .ds-kpi-ic{background:#fef3e7}
+#dsWrap .ds-kpi-tx{min-width:0}
+#dsWrap .ds-kpi-tx span{display:block;font-weight:800;color:#0a1f44;font-size:12.5px;line-height:1.35}
+#dsWrap .ds-kpi-tx b{display:block;font-size:21px;font-weight:800;color:#0a1f44;font-variant-numeric:tabular-nums}
+#dsWrap .ds-kpi-tx b.ok{color:#079455}
+#dsWrap .ds-kpi-tx b.low{color:#c2410c}
+
+/* ---- item (product) cards ---- */
+#dsWrap .ds-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-bottom:10px}
+#dsWrap .ds-item{background:#fff;border:1px solid #cfe3ec;border-radius:14px;box-shadow:0 7px 20px rgba(10,31,68,.10);overflow:hidden;display:flex;flex-direction:column}
+#dsWrap .ds-item-hd{background:#0a1f44;border-bottom:3px solid #0f9d91;color:#fff;padding:12px 16px;font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.4}
+#dsWrap .ds-item-hd .ds-code{font-variant-numeric:tabular-nums;background:rgba(45,212,191,.18);color:#2dd4bf;border-radius:6px;padding:2px 8px;font-size:13px}
+#dsWrap .ds-item-hd .ds-item-name{flex:1;min-width:120px}
+#dsWrap .ds-item-date{text-align:center;color:#4b6785;font-weight:700;font-size:13px;padding:10px 8px 0;font-variant-numeric:tabular-nums}
+#dsWrap .ds-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+#dsWrap .ds-mini{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+#dsWrap .ds-mini span{font-size:12px;font-weight:800;color:#0a1f44;display:flex;align-items:center;gap:5px}
+#dsWrap .ds-mini b{font-size:23px;font-weight:800;color:#0a1f44;font-variant-numeric:tabular-nums}
+#dsWrap .ds-mini-qty{background:#e6f6f4}
+#dsWrap .ds-mini-sales{background:#fef3e7}
+#dsWrap .ds-item-tbl{padding:0 10px 4px}
+#dsWrap .ds-item-tbl table{width:100%;border-collapse:collapse;font-size:13px}
+#dsWrap .ds-item-tbl th{background:#eff3f8;color:#0a1f44;font-weight:800;padding:8px 6px;border:1px solid #dfe9f0;text-align:center}
+#dsWrap .ds-item-tbl td{padding:8px 6px;border:1px solid #dfe9f0;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:#0a1f44}
+#dsWrap .ds-item-tbl td:first-child{font-weight:800}
+#dsWrap .ds-item-tbl .empty td{color:#4b6785}
+#dsWrap .ds-item-ft{margin:8px 10px 12px;background:#e6f6f4;border-radius:8px;padding:9px 12px;text-align:center;font-weight:800;color:#0a1f44;font-size:14px}
+#dsWrap .ds-item-ft b{font-variant-numeric:tabular-nums}
+
+/* ---- pharmacist sales table ---- */
+#dsWrap .ds-tblcard{background:#fff;border:1px solid #cfe3ec;border-radius:14px;box-shadow:0 7px 20px rgba(10,31,68,.10);overflow:hidden;margin-bottom:10px}
+#dsWrap .ds-tbl-hd{background:#0a1f44;border-bottom:3px solid #0f9d91;color:#fff;padding:12px 16px;font-weight:800;font-size:15.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#dsWrap .ds-tbl-hd small{color:#2dd4bf;font-weight:700;font-size:12px;opacity:.95}
+#dsWrap .ds-tbl-body{overflow-x:auto;padding:0}
+#dsWrap .ds-table{width:100%;border-collapse:collapse;font-size:13.5px}
+#dsWrap .ds-table thead th{background:#0a1f44;color:#2dd4bf;padding:11px 10px;border:1px solid #0a1f44;font-weight:800;text-align:center}
+#dsWrap .ds-table td{padding:10px;border:1px solid #dfe9f0;text-align:center;font-variant-numeric:tabular-nums;font-weight:600;color:#0a1f44;background:#fff}
+#dsWrap .ds-table td:first-child{font-weight:800}
+#dsWrap .ds-table .empty td{color:#4b6785}
+#dsWrap .ds-tr-total td{background:#e6f6f4;font-weight:800}
+
+/* ---- empty states / note / footer ---- */
+#dsWrap .ds-empty{grid-column:1/-1;background:#fff;border:1.5px dashed #cfe3ec;border-radius:14px;padding:24px;text-align:center;color:#4b6785;font-weight:700;font-size:14px}
+#dsWrap .ds-note{margin:18px 2px 8px;font-size:13px;color:#4b6785;font-weight:700;background:#fff;border:1px solid #cfe3ec;border-radius:10px;padding:10px 14px}
+#dsWrap .ds-footerband{position:relative;height:62px;margin-top:24px;background:#0a1f44;border-radius:14px 14px 0 0;overflow:hidden}
+#dsWrap .ds-footerband::before{content:'';position:absolute;inset-inline-end:0;top:-8px;bottom:-8px;width:210px;background:#0f9d91;transform:skewX(-16deg) translateX(78px)}
+#dsWrap .ds-footerband span{position:absolute;inset-inline-start:20px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:12.5px;letter-spacing:.4px;opacity:.95}
+
+/* ---- mobile ---- */
+@media (max-width:760px){
+  #dsWrap .ds-shell{padding:12px 12px 0}
+  #dsWrap .ds-topbar{padding:8px 12px}
+  #dsWrap .ds-headrow{justify-content:center}
+  #dsWrap .ds-title-pill{font-size:17px;padding:10px 18px}
+  #dsWrap .ds-datecard{min-width:0;width:100%;justify-content:center}
+  #dsWrap .ds-toolbar{justify-content:center}
+  #dsWrap .ds-sum-tx b{font-size:24px}
+  #dsWrap .ds-cards{grid-template-columns:1fr}
+}
+
+/* ============================== 2) DAILY SALES SETTINGS (admin panel) ============================== */
+.ds-set{direction:rtl;text-align:right;font-family:'Cairo','Inter','Segoe UI',system-ui,sans-serif;background:#f5f8fb;border:1px solid #d5dce6;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(10,31,68,.12)}
+.ds-set-hd{display:flex;align-items:center;gap:12px;background:#0a1f44;color:#fff;padding:14px 18px}
+.ds-set-hd .ds-set-ic{font-size:22px}
+.ds-set-hd b{display:block;font-size:17px;font-weight:800}
+.ds-set-hd small{display:block;color:#2dd4bf;font-size:11.5px;font-weight:700}
+.ds-set-sec{font-weight:800;font-size:15.5px;color:#1565c0;margin:18px 16px 10px}
+.ds-set-sec small{color:#7189a3;font-weight:700;font-size:11.5px}
+.ds-set-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px;margin:0 16px}
+.ds-chip{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid #d5dce6;border-radius:12px;background:#fff;font-weight:700;color:#0a1f44;font-size:13.5px;cursor:pointer}
+.ds-chip input{width:18px;height:18px;accent-color:#0f9d91;flex:0 0 auto;cursor:pointer}
+.ds-set-add,.ds-set-search{display:flex;gap:8px;margin:0 16px 8px;flex-wrap:wrap;align-items:center}
+.ds-set-add input,.ds-set-search input{flex:1;min-width:220px;padding:10px 14px;border:1px solid #c9d3e0;border-radius:10px;font:600 14px 'Cairo','Inter',system-ui,sans-serif;color:#0a1f44;background:#fff;outline:none}
+.ds-set-add input:focus,.ds-set-search input:focus{border-color:#1565c0}
+.ds-set-add button{background:#fff;color:#1976d2;border:2px solid #1976d2;border-radius:10px;padding:9px 18px;font:800 14px 'Cairo','Inter',system-ui,sans-serif;cursor:pointer}
+.ds-set-add button:hover{background:#eaf2fe}
+#dsItemList{margin:0 16px;background:#fff;border:1px solid #d5dce6;border-radius:12px;overflow:hidden}
+.ds-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #e2e7ef;font-size:14px;color:#0a1f44}
+.ds-row:last-child{border-bottom:none}
+.ds-row .ds-row-ic{font-size:19px}
+.ds-row .ds-row-tx{flex:1;min-width:0;font-weight:600}
+.ds-row .ds-row-tx b{font-variant-numeric:tabular-nums}
+.ds-row-del{width:36px;height:36px;flex:0 0 36px;border-radius:9px;border:none;background:#e53935;color:#fff;font-size:15px;cursor:pointer;box-shadow:0 3px 8px rgba(229,57,53,.35)}
+.ds-row-del:hover{background:#d32f2f}
+.ds-row-empty{padding:14px;text-align:center;color:#7189a3;font-weight:700;font-size:13.5px}
+.ds-set-msg{font-size:13px;color:#4b6785;font-weight:700;margin:6px 16px 0}
+.ds-toggle-card{display:flex;align-items:center;gap:12px;margin:10px 16px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #d5dce6;cursor:pointer}
+.ds-toggle-card.ds-tg-green{background:#eaf7ec;border:2px solid #43a047}
+.ds-toggle-card .ds-tg-ic{font-size:22px;flex:0 0 auto}
+.ds-toggle-card .ds-tg-tx{flex:1;min-width:0}
+.ds-toggle-card .ds-tg-tx b{display:block;font-size:14.5px;font-weight:800;color:#0a1f44}
+.ds-toggle-card.ds-tg-green .ds-tg-tx b{color:#1b5e20}
+.ds-toggle-card .ds-tg-tx small{display:block;font-size:12px;color:#55685a;font-weight:600;margin-top:2px}
+.ds-switch{position:relative;flex:0 0 54px;height:30px}
+.ds-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.ds-switch i{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:background .18s}
+.ds-switch i::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:inset-inline-start .18s}
+.ds-switch input:checked + i{background:#2196f3}
+.ds-switch input:checked + i::after{inset-inline-start:27px}
+.ds-set-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 16px 6px}
+.ds-set-actions .ds-btn-cancel{background:#e8edf3;color:#0a1f44;border:none;border-radius:10px;padding:11px 22px;font:800 14px 'Cairo','Inter',system-ui,sans-serif;cursor:pointer}
+.ds-set-actions #dsSaveAll{background:linear-gradient(135deg,#1976d2,#1e6fe0);color:#fff;border:none;border-radius:10px;padding:11px 26px;font:800 14px 'Cairo','Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 16px rgba(25,118,210,.35)}
+.ds-set-actions #dsSaveAll:hover{filter:brightness(1.08)}
+#dsSaveMsg{margin:0 16px 14px;font-size:13.5px;font-weight:700;color:#4b6785}
+
+/* ============================== 3) COMPANY THEME (main dashboard identity) ============================== */
+body.theme-company{
+  --bg-main:#f4f8fb; --bg:#f4f8fb; --bg-card:#ffffff; --bg-card-hover:#eef6f4; --border:#cfe3ec;
+  --text:#0a1f44; --tx:#0a1f44; --tl:#4b6785; --text-white:#0a1f44; --text-gray:#4b6785; --text-dim:#7189a3; --text-light:#2dd4bf;
+  --accent:#0f9d91; --accent-light:#2dd4bf; --accent-glow:rgba(15,157,145,.28);
+  --green:#0f9d91; --amber:#f59e0b; --blue:#1d4ed8; --purple:#7c3aed; --red:#e11d48; --cyan:#0e7490; --pink:#db2777; --b:#0a1f44; --sidebar-w:78px;
+  background:#f4f8fb;color:#0a1f44;
+}
+/* topbar → company navy */
+body.theme-company .topbar{background:#0a1f44!important;border-bottom:3px solid #0f9d91!important}
+body.theme-company .topbar .logo-text-main{color:#fff!important}
+body.theme-company .topbar .logo-text-sub{color:#2dd4bf!important}
+body.theme-company .topbar-nav-btn{color:rgba(255,255,255,.88)!important;border-inline-end:1px solid rgba(255,255,255,.14)!important}
+body.theme-company .topbar-nav-btn:last-child{border-inline-end:none!important}
+body.theme-company .topbar-nav-btn:hover{background:rgba(45,212,191,.12)!important}
+body.theme-company .topbar-nav-btn.active{color:#2dd4bf!important;background:rgba(45,212,191,.15)!important}
+/* cards → white with soft navy shadow */
+body.theme-company .kpi-card{background:#fff!important;border:1px solid #cfe3ec!important;box-shadow:0 5px 16px rgba(10,31,68,.09)!important}
+body.theme-company .kpi-card .kpi-value{color:#0a1f44!important}
+body.theme-company .kpi-card .kpi-label{color:#4b6785!important}
+body.theme-company .kpi-card .kpi-sub{color:#7189a3!important}
+body.theme-company .section-title{color:#0a1f44!important}
+body.theme-company .section-title .line{background:#0f9d91!important}
+body.theme-company .chart-card{background:#fff!important;border:1px solid #cfe3ec!important;box-shadow:0 5px 16px rgba(10,31,68,.09)!important}
+body.theme-company .chart-card .chart-header h3{color:#0a1f44!important}
+body.theme-company .filter-bar{background:#fff!important;border:1px solid #cfe3ec!important;box-shadow:0 4px 12px rgba(10,31,68,.06)!important}
+body.theme-company .file-info{background:#fff!important;border:1px solid #cfe3ec!important}
+body.theme-company .pharm-card{background:#fff!important;border:1px solid #cfe3ec!important}
+body.theme-company .btn{font-weight:700}
