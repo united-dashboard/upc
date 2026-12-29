@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SLA | United Pharmacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:Cairo,sans-serif;background:#f4f6fb;color:#23306e}header{background:#23306e;color:#fff;padding:12px 18px;border-bottom:4px solid #f29420;display:flex;justify-content:space-between;align-items:center}main{padding:14px;max-width:1100px;margin:auto}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.c{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:14px;overflow-x:auto}.c b.n{display:block;font-size:30px}input{width:70px;padding:5px;border:1px solid #c9d4e6;border-radius:8px}button{font-family:Cairo;border:0;border-radius:9px;padding:7px 14px;background:#14a08c;color:#fff;font-weight:800;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#23306e;color:#fff;padding:8px}td{padding:8px;border-bottom:1px solid #e6ecf5;font-weight:700;text-align:center}.late{color:#c22a4a}.ok{color:#0f8a6d}</style></head><body>
+<header><b>⏱ SLA — مستوى الخدمة</b><button onclick="history.length>1?history.back():location.href='sales.html'">رجوع</button></header>
+<main><p id="msg">جاري التحميل…</p><div class="g" id="cards"></div><div class="c" style="margin-top:12px"><table id="tb"></table></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var db=supabase.createClient('https://ctgrlgdughobzxvqmwnn.supabase.co','sb_publishable_L57jxcz4RJzK5e14rSHqfA_vbMmnFgg');
+var TYPES={urgent:['بلاغ فرع عاجل',4],normal:['بلاغ فرع عادي',24],feedback:['تقييم / شكوى عميل',24],care:['خدمة العملاء (Operations)',48]};
+var cfg={hours:{},closed:{}},rows=[],errors=[];
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function done(s){return /^(done|closed|resolved|solved)$/i.test(s||'')}
+function hrs(t){return +(cfg.hours[t]||TYPES[t][1])}
+function get(table,label,map){return db.from(table).select('*').order('id',{ascending:false}).limit(1000).then(function(r){if(r.error){errors.push(label);return}map(r.data||[])},function(){errors.push(label)})}
+function load(){
+ rows=[];errors=[];
+ return db.from('dashboard_settings').select('value').eq('id','sla').maybeSingle().then(function(r){if(r.data&&r.data.value)cfg=Object.assign({hours:{},closed:{}},r.data.value)}).then(function(){return Promise.all([
+  get('issue_reports','بلاغات الفروع',function(d){d.forEach(function(x){rows.push({key:'issue_reports:'+x.id,table:'issue_reports',id:x.id,type:x.priority==='urgent'?'urgent':'normal',at:x.created_at,status:x.status,text:x.branch+' — '+x.details})})}),
+  get('customer_feedback','تقييمات العملاء',function(d){d.forEach(function(x){rows.push({key:'customer_feedback:'+x.id,table:'customer_feedback',id:x.id,type:'feedback',at:x.created_at,status:x.status,text:(x.branch||'')+' — '+(x.comment||x.notes||x.message||'تقييم #'+x.id)})})}),
+  get('ops_events','خدمة العملاء',function(d){var seen={};d.forEach(function(x){var v=x.data||{};if(x.kind!=='care'||seen[x.rid])return;seen[x.rid]=1;if(!v.void)rows.push({key:'care:'+x.rid,type:'care',at:x.created_at||v.date,status:v.status,text:(x.branch||'')+' — '+(v.note||'')})})})
+ ])}).then(draw);
+}
+function save(){return db.from('dashboard_settings').upsert({id:'sla',value:cfg},{onConflict:'id'}).then(function(r){if(r.error)alert('الحفظ محتاج دخول الأدمن: '+r.error.message);return !r.error})}
+function age(r){var end=done(r.status)?cfg.closed[r.key]:Date.now();return end?(new Date(end)-new Date(r.at))/36e5:null}
+function draw(){
+ document.getElementById('msg').textContent=errors.length?'تعذر تحميل: '+errors.join('، ')+' (ممكن تحتاج دخول الأدمن من الداشبورد).':'';
+ document.getElementById('cards').innerHTML=Object.keys(TYPES).map(function(t){
+  var l=rows.filter(function(r){return r.type===t}),open=l.filter(function(r){return !done(r.status)}),timed=l.filter(function(r){return done(r.status)&&cfg.closed[r.key]}),ok=timed.filter(function(r){return age(r)<=hrs(t)}).length;
+  return '<div class="c">'+TYPES[t][0]+'<b class="n">'+(timed.length?Math.round(ok/timed.length*100)+'%':'—')+'</b>في الميعاد ('+ok+' من '+timed.length+')<br>مفتوح: '+open.length+' · <span class="late">متأخر: '+open.filter(function(r){return age(r)>hrs(t)}).length+'</span><br>المهلة <input type="number" min="1" data-h="'+t+'" value="'+hrs(t)+'"> ساعة</div>'}).join('');
+ var open=rows.filter(function(r){return !done(r.status)}).sort(function(a,b){return (age(b)-hrs(b.type))-(age(a)-hrs(a.type))});
+ document.getElementById('tb').innerHTML='<tr><th>النوع</th><th>التفاصيل</th><th>عمره (ساعة)</th><th>الباقي</th><th></th></tr>'+open.map(function(r){var left=hrs(r.type)-age(r);return '<tr><td>'+TYPES[r.type][0]+'</td><td>'+esc(r.text).slice(0,160)+'</td><td>'+age(r).toFixed(1)+'</td><td class="'+(left<0?'late':'ok')+'">'+(left<0?'متأخر '+(-left).toFixed(1):left.toFixed(1))+'</td><td>'+(r.table?'<button data-k="'+r.key+'">تم الحل</button>':'من Operations')+'</td></tr>'}).join('')+(open.length?'':'<tr><td colspan="5">مفيش حاجة مفتوحة.</td></tr>');
+}
+document.addEventListener('change',function(e){var t=e.target.dataset.h;if(!t)return;cfg.hours[t]=Math.max(1,+e.target.value||TYPES[t][1]);save();draw()});
+document.addEventListener('click',function(e){var k=e.target.dataset.k;if(!k)return;var r=rows.filter(function(x){return x.key===k})[0],val=r.table==='customer_feedback'?'Closed':'done';
+ db.from(r.table).update({status:val}).eq('id',r.id).select('id').then(function(u){if(u.error||!u.data.length)return alert('مقدرتش أقفله. سجل دخول الأدمن من الداشبورد الأول.');r.status=val;cfg.closed[k]=new Date().toISOString();save();draw()})});
+load();setInterval(load,300000);
+</script></body></html>
