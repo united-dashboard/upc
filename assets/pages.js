@@ -129,3 +129,7 @@
     if(el) setTimeout(function(){ el.click(); },700);
   },300);
 })();
+
+/* SLA screen link in the side menu */
+(function(){var n=0,t=setInterval(function(){var side=document.querySelector('#upSide .sd-items');if(++n>100)clearInterval(t);if(!side||side.querySelector('[data-sla]'))return;clearInterval(t);
+var b=document.createElement('button');b.type='button';b.className='sd-item';b.setAttribute('data-sla','1');b.innerHTML='<span class="ic">⏱</span><span dir="ltr">SLA</span>';b.onclick=function(){location.href='sla.html'};side.appendChild(b)},300)})();
