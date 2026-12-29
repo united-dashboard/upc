@@ -20,7 +20,7 @@ function draw(){
  var e=edit?parse(edit.note):{note:'',f:[],p:true};
  var h='<section><h3>الفروع</h3>'+branches.map(function(b,i){return '<button class="s" data-a="bd" data-i="'+i+'">'+esc(b)+' ✕</button> '}).join('')+'<div class="q"><input id="nb" placeholder="اسم أو رقم الفرع"><button data-a="ba">إضافة فرع</button></div></section>'
  +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea><div id="qs">'+e.f.map(qRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة الأوفرتايم</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p><button data-a="save">'+(edit?'حفظ التعديل':'إنشاء اللينك')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
- +'<section><h3>المهام واللينكات</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مقفول)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ اللينك'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'قفل':'فتح'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
+ +'<section><h3>المهام واللينكات</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مقفول)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ اللينك'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'قفل':'فتح'],['rs','تصفير الردود'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'||x[0]==='rs'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
  if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button><table><tr><th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الرد</th>'+(sums().length?'<th>الإجمالي</th>':'')+'<th>الحالة</th></tr>'+mine().map(function(r){return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.reporter)+'</td><td>'+esc(r.details)+'</td>'+(sums().length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</table></section>';
  $('m').innerHTML=h}
 function mine(){return reps.filter(function(r){return r.form_id===view.id})}
@@ -60,6 +60,12 @@ function removeForm(f){
   if(fail(r))return;
   if(n&&!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف). تقدر تقفل المهمة بدل ما تمسحها.');
   return db.from('issue_forms').delete().eq('id',f.id).select('id').then(function(x){if(fail(x))return;if(!(x.data||[]).length)alert('المهمة ما اتمسحتش (صلاحيات الحذف).');view=null;load()})})}
+/* reset: delete this task's replies only; the task and its link stay as they are */
+function resetReplies(f){
+ var n=reps.filter(function(r){return r.form_id===f.id}).length;
+ if(!n)return alert('مفيش ردود على المهمة دي.');
+ if(!confirm('هتمسح '+n+' رد من "'+f.title+'" نهائيًا، واللينك هيفضل زي ما هو. نزّلت Excel؟ تمسح؟'))return;
+ db.from('issue_reports').delete().eq('form_id',f.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف).');load()})}
 function setBranches(l){db.from('dashboard_settings').upsert({id:'issue_branches',value:{list:l}}).then(function(r){if(!fail(r)){branches=l;draw()}})}
 document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,f=forms.filter(function(x){return String(x.id)===b.dataset.id})[0];
  if(a==='in')return db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}).then(function(r){if(!fail(r))load()});
@@ -74,6 +80,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('button')
  if(a==='wa')window.open('https://wa.me/?text='+encodeURIComponent(f.title+'\n'+link(f)),'_blank');
  if(a==='vw'){view=f;draw()} if(a==='ed'){edit=f;draw();scrollTo(0,0)} if(a==='xl')excel();
  if(a==='op')db.from('issue_forms').update({open:!f.open}).eq('id',f.id).then(function(r){if(!fail(r))load()});
+ if(a==='rs')resetReplies(f);
  if(a==='dl')removeForm(f)});
 document.addEventListener('change',function(e){var id=e.target.dataset.st;if(id)db.from('issue_reports').update({status:e.target.value}).eq('id',id).then(fail)});
 db.auth.getSession().then(function(r){if(r.data.session)return load();$('m').innerHTML='<section><h3>دخول الأدمن</h3><input id="em" type="email" placeholder="الإيميل"> <input id="pw" type="password" placeholder="كلمة السر"> <button data-a="in">دخول</button></section>'});
