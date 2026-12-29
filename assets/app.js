@@ -10899,13 +10899,13 @@ function open(){
  render();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!wrap.hidden)render()});
 }
-$('navBtnDaily').onclick=open;
-$('dsClose').onclick=function(){wrap.hidden=true};
+if($('navBtnDaily'))$('navBtnDaily').onclick=open;
+if($('dsClose'))$('dsClose').onclick=function(){wrap.hidden=true};
 /* ⚙️ report settings → opens the ⚙️ الإدارة admin modal (DS overlay hides while
    the modal is on top) and jumps straight to the Daily Sales settings section;
    the Daily Sales screen comes back automatically when the modal closes */
 var hiddenBySet=false;
-$('dsSetBtn').onclick=function(){
+if($('dsSetBtn'))$('dsSetBtn').onclick=function(){
  try{ if(typeof targetAdminOpen==='function')targetAdminOpen(); }catch(e){}
  if(!wrap.hidden){ wrap.hidden=true; hiddenBySet=true; }
  var tries=0;
@@ -10924,20 +10924,20 @@ $('dsSetBtn').onclick=function(){
   setTimeout(watch,400);
  })();
 };
-$('dsAuto').onclick=function(){state=compute();render()};
-$('dsUp').onclick=function(){$('dsFile').click()};
-$('dsFile').onchange=function(){var f=this.files[0],inp=this;if(!f)return;f.arrayBuffer().then(function(b){
+if($('dsAuto'))$('dsAuto').onclick=function(){state=compute();render()};
+if($('dsUp'))$('dsUp').onclick=function(){if($('dsFile'))$('dsFile').click()};
+if($('dsFile'))$('dsFile').onchange=function(){var f=this.files[0],inp=this;if(!f)return;f.arrayBuffer().then(function(b){
  var wb=XLSX.read(b,{type:'array'}),v={},found=0;
  XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}).forEach(function(r){var k=KEYS[String(r[0]||'').trim().toLowerCase()],n=parseFloat(r[1]);if(k&&!isNaN(n)){v[k]=n;found++}});
  if(!found){alert('الملف مفيهوش بنود Daily Sales المعروفة');return}
  state={date:'',v:v,src:'file'};render();inp.value=''})};
-$('dsLangBtn').onclick=function(){
+if($('dsLangBtn'))$('dsLangBtn').onclick=function(){
  if(typeof toggleLanguage==='function'){toggleLanguage();return}
  if(typeof currentLang!=='undefined'){currentLang=currentLang==='ar'?'en':'ar';render()}
 };
 
 /* ---------- PNG export (snapshot of the live HTML screen) ---------- */
-$('dsPng').onclick=function(){
+if($('dsPng'))$('dsPng').onclick=function(){
  if(!state){alert('مفيش بيانات للتحميل');return}
  if(!window.html2canvas){
   var s=document.createElement('script');
@@ -10972,6 +10972,7 @@ $('dsPng').onclick=function(){
 ;
 (function(){
 var $=function(i){return document.getElementById(i)},KEY='up_smartcount',log=[],rasd=null,raw=[],sell=false,cam=null,last='',lastT=0;
+if(!$('sc'))return;
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'{}');log=sv.log||[];rasd=sv.rasd||null}catch(e){}
 var task=null,pickSel={},linkTitle='';try{task=JSON.parse(localStorage.getItem(KEY+'_task')||'null')}catch(e){}
 var mh=/^#count=(.+)$/.exec(location.hash||'');
