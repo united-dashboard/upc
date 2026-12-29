@@ -10,20 +10,24 @@ var TYPES={text:'نص',number:'رقم',date:'تاريخ',choice:'اختيارا�
 var forms=[],reps=[],branches=[],edit=null,view=null;
 function $(i){return document.getElementById(i)}
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmtBranch(b){var s=String(b==null?'':b).trim();return s?/^[pP](?=\d)/.test(s)?'P'+s.slice(1):'P'+s:''}
+function branchNum(b){var m=String(b||'').match(/\d+/);return m?+m[0]:Infinity}
+function cmpBranch(a,b){var na=branchNum(a),nb=branchNum(b);return na!==nb?na-nb:String(a||'').localeCompare(String(b||''),'en',{numeric:true})}
+function normBranches(l){var u={};return (l||[]).map(fmtBranch).filter(function(x){return x&&!u[x]&&(u[x]=1)}).sort(cmpBranch)}
 function parse(n){var p=String(n||'').split(MARK),m={f:[],p:true};try{if(p[1])m=JSON.parse(p[1])}catch(e){}return {note:p[0],f:m.f||[],p:m.p!==false}}
 function link(f){var u=new URL('report.html',location.href);return u.href+'?t='+encodeURIComponent(f.title.trim().replace(/[\s|?&#]+/g,'-')).replace(/%[89A-F][0-9A-F]/g,function(x){return x})+'&f='+encodeURIComponent(f.id)}
 function fail(r){if(r.error)alert(r.error.message);return !!r.error}
 function load(){Promise.all([db.from('issue_forms').select('*').order('created_at',{ascending:false}),db.from('issue_reports').select('*').order('id',{ascending:false}).limit(5000),db.from('dashboard_settings').select('value').eq('id','issue_branches').maybeSingle()]).then(function(a){
- if(fail(a[0])||fail(a[1]))return;forms=a[0].data||[];reps=a[1].data||[];branches=(a[2].data&&a[2].data.value&&a[2].data.value.list)||[];draw()})}
+ if(fail(a[0])||fail(a[1]))return;forms=a[0].data||[];reps=a[1].data||[];branches=normBranches(a[2].data&&a[2].data.value&&a[2].data.value.list);draw()})}
 function qRow(q){return '<div class="q qr"><input class="ql" placeholder="السؤال" value="'+esc(q.l)+'"><select class="qt">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(q.t===k?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select><input class="qo" placeholder="الاختيارات بفاصلة ," value="'+esc((q.o||[]).join(','))+'"><label><input type="checkbox" class="qn"'+(q.r?' checked':'')+'> إجباري</label><label><input type="checkbox" class="qs"'+(q.s!==false?' checked':'')+'> يدخل في الإجمالي (للأرقام)</label><button class="r" data-a="rm">✕</button></div>'}
 function draw(){
  var e=edit?parse(edit.note):{note:'',f:[],p:true};
  var h='<section><h3>الفروع</h3>'+branches.map(function(b,i){return '<button class="s" data-a="bd" data-i="'+i+'">'+esc(b)+' ✕</button> '}).join('')+'<div class="q"><input id="nb" placeholder="اسم أو رقم الفرع"><button data-a="ba">إضافة فرع</button></div></section>'
  +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea><div id="qs">'+e.f.map(qRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة الأوفرتايم</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p><button data-a="save">'+(edit?'حفظ التعديل':'إنشاء اللينك')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
  +'<section><h3>المهام واللينكات</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مقفول)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ اللينك'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'قفل':'فتح'],['rs','تصفير الردود'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'||x[0]==='rs'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
- if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button><table><tr><th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الرد</th>'+(sums().length?'<th>الإجمالي</th>':'')+'<th>الحالة</th></tr>'+mine().map(function(r){return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.reporter)+'</td><td>'+esc(r.details)+'</td>'+(sums().length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</table></section>';
+ if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button><table><tr><th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الرد</th>'+(sums().length?'<th>الإجمالي</th>':'')+'<th>الحالة</th></tr>'+mine().map(function(r){return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(fmtBranch(r.branch))+'</td><td>'+esc(r.reporter)+'</td><td>'+esc(r.details)+'</td>'+(sums().length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</table></section>';
  $('m').innerHTML=h}
-function mine(){return reps.filter(function(r){return r.form_id===view.id})}
+function mine(){return reps.filter(function(r){return r.form_id===view.id}).sort(function(a,b){return cmpBranch(a.branch,b.branch)})}
 /* numeric questions that are added into the total */
 function sums(){return parse(view.note).f.filter(function(q){return q.t==='number'&&q.s!==false}).map(function(q){return q.l})}
 function values(r,cols){var o={},rest=[];String(r.details||'').split('\n').forEach(function(l){var c=cols.filter(function(k){return l.indexOf(k+': ')===0})[0];if(c)o[c]=l.slice(c.length+2);else if(l!=='-')rest.push(l)});o._rest=rest.join(' ');return o}
@@ -37,7 +41,7 @@ function excel(){
  ws.getRow(1).height=30;ws.getRow(2).height=22;ws.getRow(3).height=20;
  ws.getCell('B1').value='صيدلية المتحدة — '+view.title;ws.getCell('B1').font={bold:true,size:16,color:{argb:'FF23306E'}};
  ws.getCell('B2').value='تاريخ الإصدار '+new Date().toLocaleDateString('en-GB');
- var rows=list.map(function(r,n){var v=values(r,cols),row=[new Date(r.created_at).toLocaleString('en-GB'),r.branch,r.reporter];
+ var rows=list.map(function(r,n){var v=values(r,cols),row=[new Date(r.created_at).toLocaleString('en-GB'),fmtBranch(r.branch),r.reporter];
   cols.forEach(function(c,i){var x=v[c]===undefined?'':v[c];row.push(qs[i].t==='number'&&x!==''&&!isNaN(x)?+x:x)});
   if(add.length)row.push({formula:add.map(function(c){return ws.getColumn(4+cols.indexOf(c)).letter+(6+n)}).join('+').replace(/([A-Z]+\d+)/g,'N($1)'),result:total(r)});
   row.push(v._rest,{new:'جديد',doing:'جاري',done:'تم'}[r.status]||r.status||'');return row});
@@ -66,13 +70,13 @@ function resetReplies(f){
  if(!n)return alert('مفيش ردود على المهمة دي.');
  if(!confirm('هتمسح '+n+' رد من "'+f.title+'" نهائيًا، واللينك هيفضل زي ما هو. نزّلت Excel؟ تمسح؟'))return;
  db.from('issue_reports').delete().eq('form_id',f.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف).');load()})}
-function setBranches(l){db.from('dashboard_settings').upsert({id:'issue_branches',value:{list:l}}).then(function(r){if(!fail(r)){branches=l;draw()}})}
+function setBranches(l){l=normBranches(l);db.from('dashboard_settings').upsert({id:'issue_branches',value:{list:l}}).then(function(r){if(!fail(r)){branches=l;draw()}})}
 document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,f=forms.filter(function(x){return String(x.id)===b.dataset.id})[0];
  if(a==='in')return db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}).then(function(r){if(!fail(r))load()});
  if(a==='q')$('qs').insertAdjacentHTML('beforeend',qRow({l:'',t:'text'}));
  if(a==='ot')$('qs').insertAdjacentHTML('beforeend',[{l:'تاريخ اليوم',t:'date',r:1},{l:'الساعات الأساسية',t:'number',r:1},{l:'ساعات الأوفرتايم',t:'number'},{l:'ساعات الجمعة',t:'number'},{l:'ساعات الإجازات الرسمية',t:'number'}].map(qRow).join(''));
  if(a==='rm')b.closest('.qr').remove();
- if(a==='ba'){var v=$('nb').value.trim();if(v&&branches.indexOf(v)<0)setBranches(branches.concat(v))}
+ if(a==='ba'){var v=fmtBranch($('nb').value);if(v&&branches.indexOf(v)<0)setBranches(branches.concat(v))}
  if(a==='bd')setBranches(branches.filter(function(x,i){return i!=b.dataset.i}));
  if(a==='save')saveForm();
  if(a==='cancel'){edit=null;draw()}
