@@ -2,7 +2,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
 <style>body{margin:0;font-family:Cairo,sans-serif;background:#f4f6fb;color:#23306e}header{background:#23306e;color:#fff;padding:12px 18px;border-bottom:4px solid #f29420;display:flex;justify-content:space-between;align-items:center}main{padding:14px;max-width:1100px;margin:auto}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.c{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:14px;overflow-x:auto}.c b.n{display:block;font-size:30px}input{width:70px;padding:5px;border:1px solid #c9d4e6;border-radius:8px}button{font-family:Cairo;border:0;border-radius:9px;padding:7px 14px;background:#14a08c;color:#fff;font-weight:800;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:12px}th{background:#23306e;color:#fff;padding:8px}td{padding:8px;border-bottom:1px solid #e6ecf5;font-weight:700;text-align:center}.late{color:#c22a4a}.ok{color:#0f8a6d}</style></head><body>
 <header><b>⏱ SLA — مستوى الخدمة</b><button onclick="history.length>1?history.back():location.href='sales.html'">رجوع</button></header>
-<main><p id="msg">جاري التحميل…</p><div class="g" id="cards"></div><div class="c" style="margin-top:12px"><table id="tb"></table></div></main>
+<main><div class="c" id="auth" style="margin-bottom:12px"></div><p id="msg">جاري التحميل…</p><div class="g" id="cards"></div><div class="c" style="margin-top:12px"><table id="tb"></table></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var db=supabase.createClient('https://ctgrlgdughobzxvqmwnn.supabase.co','sb_publishable_L57jxcz4RJzK5e14rSHqfA_vbMmnFgg');
@@ -32,6 +32,17 @@ function draw(){
 }
 document.addEventListener('change',function(e){var t=e.target.dataset.h;if(!t)return;cfg.hours[t]=Math.max(1,+e.target.value||TYPES[t][1]);save();draw()});
 document.addEventListener('click',function(e){var k=e.target.dataset.k;if(!k)return;var r=rows.filter(function(x){return x.key===k})[0],val=r.table==='customer_feedback'?'Closed':'done';
- db.from(r.table).update({status:val}).eq('id',r.id).select('id').then(function(u){if(u.error||!u.data.length)return alert('مقدرتش أقفله. سجل دخول الأدمن من الداشبورد الأول.');r.status=val;cfg.closed[k]=new Date().toISOString();save();draw()})});
+ db.from(r.table).update({status:val}).eq('id',r.id).select('id').then(function(u){if(!session){authBox();window.scrollTo(0,0);return alert('سجل الدخول من المربع اللي فوق الأول.')}
+  if(u.error)return alert('قاعدة البيانات رفضت: '+u.error.message);
+  if(!u.data.length)return alert('الدخول سليم، بس صلاحيات جدول '+r.table+' مش سامحة بالتعديل.');r.status=val;cfg.closed[k]=new Date().toISOString();save();draw()})});
+/* The page needs a real database (Supabase) session; the dashboard's "admin" screen mode alone is not one */
+var session=null;
+function authBox(){
+ var a=document.getElementById('auth');
+ a.innerHTML=session?'✅ داخل على قاعدة البيانات: <b dir="ltr">'+esc(session.user.email)+'</b>':'<b>لازم دخول على قاعدة البيانات عشان تقدر تقفل أو تغير المهلة</b><br><input id="em" type="email" placeholder="الإيميل" style="width:220px"> <input id="pw" type="password" placeholder="كلمة السر" style="width:160px"> <button id="in">دخول</button> <span id="er" class="late"></span>';
+}
+document.addEventListener('click',function(e){if(e.target.id!=='in')return;
+ db.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value}).then(function(r){if(r.error){document.getElementById('er').textContent=r.error.message;return}session=r.data.session;authBox();load()})});
+db.auth.getSession().then(function(r){session=r.data.session;authBox()});
 load();setInterval(load,300000);
 </script></body></html>
