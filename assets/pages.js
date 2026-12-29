@@ -25,7 +25,7 @@
 
   // Back / close of a whole screen returns to the PREVIOUS page. Buttons inside popups only act on the popup.
   var CLOSE_RE=/^([✕×]\s*)?(إغلاق|Close)?$/i, DASH_RE=/(رجوع\s+للداشبورد|Back to dashboard)/i;
-  var POPUP='#opModal,#targetAdminModal,.overlay,.modal,[id$="Modal"]';
+  var POPUP='#mu,#opModal,#targetAdminModal,.overlay,.modal,[id$="Modal"]';
   function depth(){ return (history.state&&history.state.upDepth)||0; }
   function goBack(){
     var d=depth();
@@ -129,4 +129,3 @@
     if(el) setTimeout(function(){ el.click(); },700);
   },300);
 })();
-
