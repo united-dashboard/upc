@@ -25,6 +25,14 @@
 <link rel="stylesheet" href="assets/app.css?v=5"/>
 </head>
 <body>
+<div id="upLoading" style="position:fixed;inset:0;z-index:2147483000;background:#f4f6fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Cairo,sans-serif;color:#23306e;font-weight:800"><div style="width:54px;height:54px;border-radius:50%;border:6px solid #dbe3ef;border-top-color:#14a08c;animation:upSpin 1s linear infinite"></div><div dir="rtl">جاري تحميل بياناتك…</div><style>@keyframes upSpin{to{transform:rotate(360deg)}}</style></div>
+<script>/* loading screen while the saved sales file is restored; removed at once if nothing is saved */
+(function(){var el=document.getElementById('upLoading'),t;function off(){clearInterval(t);if(el){el.remove();el=null}}
+try{var q=indexedDB.open('UP_SalesDB');q.onupgradeneeded=function(){q.transaction.abort()};q.onerror=function(e){e.preventDefault();off()};
+q.onsuccess=function(){var db=q.result;try{var c=db.transaction('active_dataset').objectStore('active_dataset').count('current_data');c.onsuccess=function(){db.close();if(!c.result)off()}}catch(e){db.close();off()}}}catch(e){off()}
+t=setInterval(function(){var d=document.getElementById('dashboard'),l=document.getElementById('loginPass');if((d&&d.classList.contains('show'))||(l&&l.offsetParent))off()},200);setTimeout(off,20000);})();
+</script>
+
 
 <div class="bg-layer"></div>
 <!-- DRAG & DROP OVERLAY -->
