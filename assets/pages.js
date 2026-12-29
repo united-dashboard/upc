@@ -38,7 +38,7 @@
       var b=e.target.closest&&e.target.closest('button,a,[role=button]');
       if(!b||b.closest(POPUP)) return;
       var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-      if(b.id==='opClose'||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
+      if(b.id==='opClose'||b.id==='scX'||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
         e.preventDefault(); e.stopPropagation(); goBack();
       }
     },true);
