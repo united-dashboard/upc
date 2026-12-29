@@ -134,11 +134,12 @@
   }
 
   // once the dashboard is visible, open this page's screen
-  var tries=0, t=setInterval(function(){
+  // Branch reports needs no sales file, so it must not wait for the dashboard
+  if(PAGE==='branch') openBranch();
+  var tries=0, t=PAGE==='branch'?0:setInterval(function(){
     tries++; if(tries>150){clearInterval(t);return}
     var d=document.getElementById('dashboard');
     if(!d||!d.classList.contains('show')) return;
-    if(PAGE==='branch'){ clearInterval(t); openBranch(); return; }
     clearInterval(t);
     if(PAGE==='admin'){ openAdmin(); return; }
     var el=Array.prototype.slice.call(document.querySelectorAll('.sd-item,.topbar-nav-btn')).filter(function(x){return keyOf(x)===PAGE})[0];
