@@ -13,8 +13,9 @@ button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px;p
 <h1 id="ti">…</h1><p id="no"></p>
 <form id="f" hidden><label><span data-t="Branch|الفرع"></span><select id="br" required></select></label>
 <label><span data-t="Your name|اسمك"></span><input id="nm" required maxlength="80"></label>
-<label><span data-t="Priority|الأولوية"></span><select id="pr"><option value="normal" data-t="Normal|عادية"></option><option value="urgent" data-t="Urgent|عاجلة"></option></select></label>
-<label><span data-t="Problem details|تفاصيل المشكلة"></span><textarea id="dt" required maxlength="2000"></textarea></label><small id="cnt" dir="ltr">0 / 2000</small>
+<div id="xf"></div>
+<div id="std"><label><span data-t="Priority|الأولوية"></span><select id="pr"><option value="normal" data-t="Normal|عادية"></option><option value="urgent" data-t="Urgent|عاجلة"></option></select></label>
+<label><span data-t="Problem details|تفاصيل المشكلة"></span><textarea id="dt" required maxlength="2000"></textarea></label><small id="cnt" dir="ltr">0 / 2000</small></div>
 <button id="go" data-t="Send|إرسال"></button></form>
 <div id="msg" role="status"></div><button id="again" type="button" data-t="Send another report|إرسال بلاغ آخر" hidden></button></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -33,7 +34,7 @@ function auto(s){var from=/[\u0600-\u06FF]/.test(s)?'ar':'en';if(from===lang)ret
 function pick(s,machine){s=s||'';var p=s.split('|');if(p.length===2)return p[lang==='ar'?1:0].trim();return machine&&s?auto(s):s}
 function paint(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('lg').textContent=t('عربي','English');
  document.querySelectorAll('[data-t]').forEach(function(e){var p=e.dataset.t.split('|');e.textContent=t(p[0],p[1])});
- $('ti').textContent=form?pick(form.title,true):t('Branch report','بلاغ الفرع');$('no').textContent=form?pick(form.note,true):'';
+ $('ti').textContent=form?pick(form.title,true):t('Branch report','بلاغ الفرع');$('no').textContent=form?pick(form.note,true):'';if(form)document.title=$('ti').textContent;
  Array.prototype.forEach.call($('br').options,function(o){o.textContent=o.value?pick(o.value):t('Choose your branch','اختر الفرع')});
  $('again').hidden=state!=='done';$('pr').className=$('pr').value==='urgent'?'urg':'';
  $('f').hidden=state!=='ready'&&state!=='sending';$('go').disabled=state==='sending';
@@ -42,12 +43,20 @@ function paint(){document.documentElement.lang=lang;document.documentElement.dir
 $('lg').onclick=function(){lang=lang==='ar'?'en':'ar';save('up_r_lang',lang);paint()};
 $('pr').onchange=paint;
 $('dt').oninput=function(){$('cnt').textContent=this.value.length+' / 2000'};
-$('again').onclick=function(){$('dt').value='';$('dt').oninput();$('pr').value='normal';state='ready';paint()};
+$('again').onclick=function(){$('dt').value='';$('dt').oninput();$('pr').value='normal';fields.forEach(function(x){x.el.value=''});state='ready';paint()};
 $('nm').value=load('up_r_name');
 paint();
 try{db=window.supabase.createClient('https://ctgrlgdughobzxvqmwnn.supabase.co','sb_publishable_L57jxcz4RJzK5e14rSHqfA_vbMmnFgg')}catch(e){state='net';paint();return}
+var fields=[];
+function custom(){var p=String(form.note||'').split('\n##F##'),m={};try{m=JSON.parse(p[1]||'{}')}catch(e){}form.note=p[0];fields=m.f||[];
+ fields.forEach(function(x){var l=document.createElement('label'),s=document.createElement('span'),el;s.textContent=x.l+(x.r?' *':'');
+  if(x.t==='choice'||x.t==='yesno'){el=document.createElement('select');[''].concat(x.t==='yesno'?['نعم','لا']:x.o||[]).forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;el.appendChild(o)})}
+  else{el=document.createElement('input');el.type=x.t;if(x.t==='number')el.step='any'}
+  el.required=!!x.r;x.el=el;l.appendChild(s);l.appendChild(el);$('xf').appendChild(l)});
+ if(m.p===false){$('std').hidden=true;$('dt').required=false;$('dt').value=''}}
+function answers(){return fields.map(function(x){return x.el.value?x.l+': '+x.el.value:''}).concat($('std').hidden?[]:[$('dt').value.trim()]).filter(Boolean).join('\n')||'-'}
 db.from('issue_forms').select('id,title,note,branches,open').eq('id',q.get('f')||'').maybeSingle().then(function(r){
- if(r.error){state='net'}else if(!r.data||!r.data.open){state='closed'}else{form=r.data;state='ready';$('br').innerHTML='<option value=""></option>';(form.branches||[]).forEach(function(b){var o=document.createElement('option');o.value=b;$('br').appendChild(o)});$('br').value=load('up_r_branch');if($('br').selectedIndex<0)$('br').value=''}paint()},function(){state='net';paint()});
+ if(r.error){state='net'}else if(!r.data||!r.data.open){state='closed'}else{form=r.data;custom();state='ready';$('br').innerHTML='<option value=""></option>';(form.branches||[]).forEach(function(b){var o=document.createElement('option');o.value=b;$('br').appendChild(o)});$('br').value=load('up_r_branch');if($('br').selectedIndex<0)$('br').value=''}paint()},function(){state='net';paint()});
 $('f').onsubmit=function(e){e.preventDefault();save('up_r_name',$('nm').value.trim());save('up_r_branch',$('br').value);state='sending';paint();
- db.from('issue_reports').insert({form_id:form.id,branch:$('br').value,reporter:$('nm').value.trim(),priority:$('pr').value,details:$('dt').value.trim()}).then(function(r){state=r.error?'fail':'done';paint()},function(){state='fail';paint()})};
+ db.from('issue_reports').insert({form_id:form.id,branch:$('br').value,reporter:$('nm').value.trim(),priority:$('pr').value,details:answers()}).then(function(r){state=r.error?'fail':'done';paint()},function(){state='fail';paint()})};
 })();</script></body></html>
