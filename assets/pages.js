@@ -38,7 +38,7 @@
       var b=e.target.closest&&e.target.closest('button,a,[role=button]');
       if(!b||b.closest(POPUP)) return;
       var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-      if(b.id==='opClose'||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
+      if(b.id==='opClose'||(b.dataset.a==='x'&&b.closest('#iss'))||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
         e.preventDefault(); e.stopPropagation(); goBack();
       }
     },true);
@@ -118,11 +118,27 @@
     },300);
   }
 
+  // Branch reports is an admin-only screen whose menu button appears late: wait for both, and say why if not admin
+  function openBranch(){
+    var n=0, note=null;
+    var w=setInterval(function(){
+      var b=document.getElementById('sdIssues');
+      if(b&&b.style.display!=='none'){ clearInterval(w); if(note) note.remove(); b.click(); return; }
+      if(++n===10){
+        note=document.createElement('div'); note.dir='rtl';
+        note.style.cssText='position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:100002;background:#23306e;color:#fff;border-bottom:4px solid #f29420;border-radius:12px;padding:14px 22px;font:800 15px Cairo,sans-serif;text-align:center';
+        note.textContent='بلاغات الفروع للأدمن بس. سجّل دخول الأدمن من القايمة وهتفتح لوحدها.';
+        document.body.appendChild(note);
+      }
+    },300);
+  }
+
   // once the dashboard is visible, open this page's screen
   var tries=0, t=setInterval(function(){
     tries++; if(tries>150){clearInterval(t);return}
     var d=document.getElementById('dashboard');
     if(!d||!d.classList.contains('show')) return;
+    if(PAGE==='branch'){ clearInterval(t); openBranch(); return; }
     clearInterval(t);
     if(PAGE==='admin'){ openAdmin(); return; }
     var el=Array.prototype.slice.call(document.querySelectorAll('.sd-item,.topbar-nav-btn')).filter(function(x){return keyOf(x)===PAGE})[0];
