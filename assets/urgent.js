@@ -34,12 +34,18 @@ function build(){
  st.textContent='#mu{position:fixed;inset:0;z-index:99990;overflow:auto;background:#f4f6fb;color:#23306e;font-family:Cairo,sans-serif;direction:rtl}#mu *{box-sizing:border-box;font-family:Cairo,sans-serif}#mu header{display:flex;justify-content:space-between;align-items:center;background:#23306e;color:#fff;padding:12px 18px;border-bottom:4px solid #f29420}#mu .muG{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;padding:14px}#mu section{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:14px;min-width:0;overflow-x:auto}#mu input{border:1px solid #c9d4e6;border-radius:10px;padding:10px;font-size:16px;background:#fff;color:#23306e}#mu #muQ{width:100%}#mu button{border:0;border-radius:9px;padding:8px 14px;background:#14a08c;color:#fff;font-weight:800;cursor:pointer}#mu .muI{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e6ecf5}#mu .muI span,#mu .muI small{display:block;color:#5b688c}#mu table{width:100%;border-collapse:collapse;margin-top:8px}#mu th{background:#23306e;color:#fff;padding:8px}#mu td{padding:8px;border-bottom:1px solid #e6ecf5;font-weight:700}#mu td input{width:74px;padding:6px}#mu [data-del]{background:#c22a4a}';
  document.head.appendChild(st);
  box=document.createElement('div');box.id='mu';box.translate=false;
- box.innerHTML='<header><b>🚨 SMART URGENT DEMAND — طلبية يدوية</b><button id="muX">رجوع</button></header><div class="muG"><section><h3>بحث في الأصناف</h3><input id="muQ" type="search" autocomplete="off" placeholder="اسم / كود / باركود"><div id="muR"></div></section><section><h3>الطلبية (<span id="muN"></span> صنف · <span id="muT"></span> SAR)</h3><label>الفرع <input id="muB" size="6"></label> <button id="muE">⬇ Excel</button> <button id="muC" style="background:#53657d">تفريغ</button><div id="muL"></div></section></div>';
+ box.innerHTML='<header><b>🚨 SMART URGENT DEMAND — طلبية يدوية</b><button id="muX">إغلاق</button></header><div class="muG"><section><h3>بحث في الأصناف</h3><input id="muQ" type="search" autocomplete="off" placeholder="اسم / كود / باركود"><div id="muR"></div></section><section><h3>الطلبية (<span id="muN"></span> صنف · <span id="muT"></span> SAR)</h3><label>الفرع <input id="muB" size="6"></label> <button id="muE">⬇ Excel</button> <button id="muC" style="background:#53657d">تفريغ</button><div id="muL"></div></section></div>';
  document.body.appendChild(box);
+ /* the page stays as it is; the manual order is an extra feature opened by its own button */
+ box.style.display='none';
+ var open=document.createElement('button');open.type='button';open.id='muOpen';open.textContent='➕ طلبية يدوية';
+ open.style.cssText='position:fixed;bottom:18px;left:18px;z-index:99980;background:#14a08c;color:#fff;border:0;border-radius:99px;padding:13px 22px;font:800 15px Cairo,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer';
+ open.onclick=function(){box.style.display='';list();results()};
+ document.body.appendChild(open);
  $('muQ').addEventListener('input',function(e){q=e.target.value;results()});
  box.addEventListener('change',function(e){var c=e.target.dataset.qty;if(!c)return;order[c].qty=Math.max(1,Math.round(+e.target.value)||1);save();list();results()});
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
-  if(b.id==='muX'){if(history.length>1)history.back();else location.href='sales.html';return}
+  if(b.id==='muX'){box.style.display='none';return}
   if(b.id==='muE')return excel();
   if(b.id==='muC'){if(b.textContent==='تفريغ'){b.textContent='اضغط للتأكيد';setTimeout(function(){b.textContent='تفريغ'},3000);return}order={};b.textContent='تفريغ'}
   var a=b.dataset.add,d=b.dataset.del;
