@@ -53,6 +53,9 @@ function custom(){var p=String(form.note||'').split('\n##F##'),m={};try{m=JSON.p
   if(x.t==='choice'||x.t==='yesno'){el=document.createElement('select');[''].concat(x.t==='yesno'?['نعم','لا']:x.o||[]).forEach(function(v){var o=document.createElement('option');o.value=o.textContent=v;el.appendChild(o)})}
   else{el=document.createElement('input');el.type=x.t;if(x.t==='number')el.step='any'}
   el.required=!!x.r;x.el=el;l.appendChild(s);l.appendChild(el);$('xf').appendChild(l)});
+ var add=fields.filter(function(x){return x.t==='number'&&x.s!==false});
+ if(add.length>1){var tot=document.createElement('p');tot.style.cssText='font-weight:800;font-size:20px;background:#eaf6f5;border-radius:12px;padding:10px 14px';$('xf').appendChild(tot);
+  var calc=function(){tot.textContent='الإجمالي | Total: '+add.reduce(function(a,x){return a+(+x.el.value||0)},0)};$('f').addEventListener('input',calc);$('again').addEventListener('click',calc);calc()}
  if(m.p===false){$('std').hidden=true;$('dt').required=false;$('dt').value=''}}
 function answers(){return fields.map(function(x){return x.el.value?x.l+': '+x.el.value:''}).concat($('std').hidden?[]:[$('dt').value.trim()]).filter(Boolean).join('\n')||'-'}
 db.from('issue_forms').select('id,title,note,branches,open').eq('id',q.get('f')||'').maybeSingle().then(function(r){
