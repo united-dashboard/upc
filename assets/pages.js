@@ -38,7 +38,7 @@
       var b=e.target.closest&&e.target.closest('button,a,[role=button]');
       if(!b||b.closest(POPUP)) return;
       var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-      if(b.id==='opClose'||(b.dataset.a==='x'&&b.closest('#iss'))||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
+      if(b.id==='opClose'||b.closest('#viewBack')||DASH_RE.test(t)||(t&&CLOSE_RE.test(t))){
         e.preventDefault(); e.stopPropagation(); goBack();
       }
     },true);
@@ -118,35 +118,43 @@
     },300);
   }
 
-  // Branch reports is an admin-only screen whose menu button appears late: wait for both, and say why if not admin
-  function openBranch(){
-    var n=0, note=null;
-    var w=setInterval(function(){
-      var b=document.getElementById('sdIssues');
-      if(b&&b.style.display!=='none'){ clearInterval(w); if(note) note.remove(); b.click(); return; }
-      if(++n===10){
-        note=document.createElement('div'); note.dir='rtl';
-        note.style.cssText='position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:100002;background:#23306e;color:#fff;border-bottom:4px solid #f29420;border-radius:12px;padding:14px 22px;font:800 15px Cairo,sans-serif;text-align:center';
-        note.textContent='بلاغات الفروع للأدمن بس. سجّل دخول الأدمن من القايمة وهتفتح لوحدها.';
-        document.body.appendChild(note);
-      }
-    },300);
+  // hide main dashboard while Smart Count is loading so it never flashes first
+  if(PAGE==='count'){
+    var st=document.createElement('style');
+    st.textContent='body.up-wait .content-wrapper{visibility:hidden!important;opacity:0!important;pointer-events:none!important}'
+      +'#upWait{position:fixed;inset:0;z-index:900;background:#f4f6fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Cairo,sans-serif;color:#0a1f44}'
+      +'#upWait .sp{width:42px;height:42px;border:4px solid #cbd5e1;border-top-color:#0d9488;border-radius:50%;animation:upSpin .8s linear infinite}'
+      +'@keyframes upSpin{to{transform:rotate(360deg)}}';
+    document.head.appendChild(st);
+    document.body.classList.add('up-wait');
+    var w=document.createElement('div');w.id='upWait';
+    w.innerHTML='<div class="sp"></div><div style="font-size:16px;font-weight:800">جاري تحميل Smart Count...</div>';
+    document.body.appendChild(w);
+  }
+  function clearWait(){
+    var w=document.getElementById('upWait'); if(w) w.remove();
+    document.body.classList.remove('up-wait');
   }
 
   // once the dashboard is visible, open this page's screen
-  // Branch reports needs no sales file, so it must not wait for the dashboard
-  if(PAGE==='branch') openBranch();
-  var tries=0, t=PAGE==='branch'?0:setInterval(function(){
-    tries++; if(tries>150){clearInterval(t);return}
+  var tries=0, t=setInterval(function(){
+    tries++;
+    var w=document.getElementById('upWait'), g=document.getElementById('upGate');
+    if(w&&g) w.style.display=(getComputedStyle(g).display==='none')?'flex':'none';
+    if(tries>150){clearInterval(t);clearWait();return}
     var d=document.getElementById('dashboard');
     if(!d||!d.classList.contains('show')) return;
     clearInterval(t);
     if(PAGE==='admin'){ openAdmin(); return; }
     var el=Array.prototype.slice.call(document.querySelectorAll('.sd-item,.topbar-nav-btn')).filter(function(x){return keyOf(x)===PAGE})[0];
-    if(el) setTimeout(function(){ el.click(); },700);
+    if(el){
+      setTimeout(function(){
+        el.click();
+        if(PAGE==='count'){ var w2=document.getElementById('upWait'); if(w2) w2.remove(); }
+      },PAGE==='count'?100:700);
+    }else{
+      clearWait();
+    }
   },300);
 })();
 
-/* SLA screen link in the side menu */
-(function(){var n=0,t=setInterval(function(){var side=document.querySelector('#upSide .sd-items');if(++n>100)clearInterval(t);if(!side||side.querySelector('[data-sla]'))return;clearInterval(t);
-var b=document.createElement('button');b.type='button';b.className='sd-item';b.setAttribute('data-sla','1');b.innerHTML='<span class="ic">⏱</span><span dir="ltr">SLA</span>';b.onclick=function(){location.href='sla.html'};side.appendChild(b)},300)})();
