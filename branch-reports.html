@@ -52,6 +52,14 @@ function saveForm(){var title=$('ti').value.trim();if(!title)return alert('اك�
  var row={title:title,note:$('no').value.trim()+MARK+JSON.stringify({f:f,p:$('pb').checked||!f.length}),branches:branches};
  var q=edit?db.from('issue_forms').update(row).eq('id',edit.id):db.from('issue_forms').insert(Object.assign({id:'t'+Date.now().toString(36),open:true},row));
  q.then(function(r){if(!fail(r)){edit=null;load()}})}
+/* replies are linked to their task in the database, so they are deleted first */
+function removeForm(f){
+ var n=reps.filter(function(r){return r.form_id===f.id}).length;
+ if(!confirm(n?'المهمة "'+f.title+'" عليها '+n+' رد، والردود هتتمسح معاها نهائيًا. نزّل Excel الأول لو محتاجها. تمسح؟':'تمسح المهمة "'+f.title+'"؟'))return;
+ (n?db.from('issue_reports').delete().eq('form_id',f.id).select('id'):Promise.resolve({data:[]})).then(function(r){
+  if(fail(r))return;
+  if(n&&!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف). تقدر تقفل المهمة بدل ما تمسحها.');
+  return db.from('issue_forms').delete().eq('id',f.id).select('id').then(function(x){if(fail(x))return;if(!(x.data||[]).length)alert('المهمة ما اتمسحتش (صلاحيات الحذف).');view=null;load()})})}
 function setBranches(l){db.from('dashboard_settings').upsert({id:'issue_branches',value:{list:l}}).then(function(r){if(!fail(r)){branches=l;draw()}})}
 document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,f=forms.filter(function(x){return String(x.id)===b.dataset.id})[0];
  if(a==='in')return db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}).then(function(r){if(!fail(r))load()});
@@ -66,7 +74,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('button')
  if(a==='wa')window.open('https://wa.me/?text='+encodeURIComponent(f.title+'\n'+link(f)),'_blank');
  if(a==='vw'){view=f;draw()} if(a==='ed'){edit=f;draw();scrollTo(0,0)} if(a==='xl')excel();
  if(a==='op')db.from('issue_forms').update({open:!f.open}).eq('id',f.id).then(function(r){if(!fail(r))load()});
- if(a==='dl'&&confirm('تمسح المهمة "'+f.title+'"؟ الردود ممكن تتمسح معاها.'))db.from('issue_forms').delete().eq('id',f.id).then(function(r){if(!fail(r)){view=null;load()}})});
+ if(a==='dl')removeForm(f)});
 document.addEventListener('change',function(e){var id=e.target.dataset.st;if(id)db.from('issue_reports').update({status:e.target.value}).eq('id',id).then(fail)});
 db.auth.getSession().then(function(r){if(r.data.session)return load();$('m').innerHTML='<section><h3>دخول الأدمن</h3><input id="em" type="email" placeholder="الإيميل"> <input id="pw" type="password" placeholder="كلمة السر"> <button data-a="in">دخول</button></section>'});
 </script></body></html>
