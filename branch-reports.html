@@ -15,7 +15,7 @@ function branchNum(b){var m=String(b||'').match(/\d+/);return m?+m[0]:Infinity}
 function cmpBranch(a,b){var na=branchNum(a),nb=branchNum(b);return na!==nb?na-nb:String(a||'').localeCompare(String(b||''),'en',{numeric:true})}
 function normBranches(l){var u={};return (l||[]).map(fmtBranch).filter(function(x){return x&&!u[x]&&(u[x]=1)}).sort(cmpBranch)}
 function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,'').trim());return isNaN(n)?0:n}
-function parse(n){var p=String(n||'').split(MARK),m={f:[],p:true};try{if(p[1])m=JSON.parse(p[1])}catch(e){}return {note:p[0],f:m.f||[],p:m.p!==false}}
+function parse(n){var p=String(n||'').split(MARK),m={f:[],p:true};try{if(p[1])m=JSON.parse(p[1])}catch(e){}return {note:p[0],f:m.f||[],p:m.p!==false,ot:!!m.ot}}
 function link(f){var u=new URL('report.html',location.href);return u.href+'?t='+encodeURIComponent(f.title.trim().replace(/[\s|?&#]+/g,'-')).replace(/%[89A-F][0-9A-F]/g,function(x){return x})+'&f='+encodeURIComponent(f.id)}
 function fail(r){if(r.error)alert(r.error.message);return !!r.error}
 function load(){Promise.all([db.from('issue_forms').select('*').order('created_at',{ascending:false}),db.from('issue_reports').select('*').order('id',{ascending:false}).limit(5000),db.from('dashboard_settings').select('value').eq('id','issue_branches').maybeSingle()]).then(function(a){
@@ -36,9 +36,9 @@ function draw(){
  var e=edit?parse(edit.note):{note:'',f:[],p:true};
  var h='<section><h3>الفروع</h3>'+branches.map(function(b,i){return '<button class="s" data-a="bd" data-i="'+i+'">'+esc(b)+' ✕</button> '}).join('')+'<div class="q"><input id="nb" placeholder="اسم أو رقم الفرع"><button data-a="ba">إضافة فرع</button></div></section>'
  +otSection()
- +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea><div id="qs">'+e.f.map(qRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة الأوفرتايم</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p><button data-a="save">'+(edit?'حفظ التعديل':'إنشاء اللينك')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
+ +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea><div id="qs">'+e.f.map(qRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة الأوفرتايم</button><button data-a="mkot">⏱ إنشاء رابط أوفرتايم فقط (قراءة الشيت)</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p><button data-a="save">'+(edit?'حفظ التعديل':'إنشاء اللينك')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
  +'<section><h3>المهام واللينكات</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مقفول)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ اللينك'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'قفل':'فتح'],['rs','تصفير الردود'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'||x[0]==='rs'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
- if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button><table><tr><th>التاريخ</th><th>الفرع</th><th>الاسم</th><th>الرد</th>'+(sums().length?'<th>الإجمالي</th>':'')+'<th>الحالة</th></tr>'+mine().map(function(r){return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(fmtBranch(r.branch))+'</td><td>'+esc(r.reporter)+'</td><td>'+esc(r.details)+'</td>'+(sums().length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td></tr>'}).join('')+'</table></section>';
+ if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button>'+replyTable()+'</section>';
  $('m').innerHTML=h}
 function mine(){return reps.filter(function(r){return r.form_id===view.id}).sort(function(a,b){return cmpBranch(a.branch,b.branch)})}
 /* numeric questions that are added into the total */
@@ -153,10 +153,25 @@ function excel(){
  head.forEach(function(h,i){ws.getColumn(i+1).width=Math.max(i===0?22:14,Math.min(34,h.length+6))});
  for(var r=5;r<=6+rows.length;r++)ws.getRow(r).eachCell(function(c){c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin',color:{argb:'FFC9D4E6'}},bottom:{style:'thin',color:{argb:'FFC9D4E6'}},left:{style:'thin',color:{argb:'FFC9D4E6'}},right:{style:'thin',color:{argb:'FFC9D4E6'}}}});
  wb.xlsx.writeBuffer().then(function(buf){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=view.title.replace(/[\\\/:*?"<>|]/g,'-')+'.xlsx';a.click()})}
+/* overtime-only link: the pharmacist uploads the attendance sheet and these values are read from it */
+var OTF=[['رقم الموظف','text'],['رقم الهوية','text'],['الشهر','text'],['عدد الجمعات','number'],['الساعات الأساسية','number'],['ساعات الأوفرتايم','number'],['إجمالي الساعات','number']].map(function(x){return {l:x[0],t:x[1],s:false}});
+function makeOvertime(){
+ if(!branches.length)return alert('ضيف فرع واحد على الأقل');
+ var title=$('ti').value.trim()||'شيت الأوفرتايم';
+ db.from('issue_forms').insert({id:'t'+Date.now().toString(36),open:true,title:title,branches:branches,note:$('no').value.trim()+MARK+JSON.stringify({f:OTF,p:false,ot:true})}).then(function(r){if(!fail(r))load()})}
+function deleteReply(id){
+ var x=reps.filter(function(r){return String(r.id)===String(id)})[0];
+ if(!x||!confirm('تمسح رد '+(x.reporter||'')+' نهائيًا؟'))return;
+ db.from('issue_reports').delete().eq('id',x.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بالمسح (صلاحيات الحذف).');load()})}
+function replyTable(){
+ var ot=parse(view.note).ot,cols=ot?OTF.map(function(q){return q.l}):[],add=sums();
+ var head=['التاريخ','الفرع','الاسم'].concat(ot?cols:['الرد'],add.length?['الإجمالي']:[],['الحالة','']);
+ return '<table><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+mine().map(function(r){var v=ot?values(r,cols):null;
+  return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(fmtBranch(r.branch))+'</td><td>'+esc(r.reporter)+'</td>'+(ot?cols.map(function(c){return '<td>'+esc(v[c]||'—')+'</td>'}).join(''):'<td>'+esc(r.details)+'</td>')+(add.length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td><td><button class="r" data-a="dr" data-id="'+esc(r.id)+'">مسح</button></td></tr>'}).join('')+'</table>'}
 function saveForm(){var title=$('ti').value.trim();if(!title)return alert('اكتب اسم المهمة');
  var f=[].map.call(document.querySelectorAll('.qr'),function(d){var v=function(c){return d.querySelector(c)};return {l:v('.ql').value.trim().replace(/:/g,'-'),t:v('.qt').value,o:v('.qo').value.split(/[,،]/).map(function(s){return s.trim()}).filter(Boolean),r:v('.qn').checked,s:v('.qs').checked}}).filter(function(q){return q.l});
  if(!branches.length)return alert('ضيف فرع واحد على الأقل');
- var row={title:title,note:$('no').value.trim()+MARK+JSON.stringify({f:f,p:$('pb').checked||!f.length}),branches:branches};
+ var row={title:title,note:$('no').value.trim()+MARK+JSON.stringify(edit&&parse(edit.note).ot?{f:OTF,p:false,ot:true}:{f:f,p:$('pb').checked||!f.length}),branches:branches};
  var q=edit?db.from('issue_forms').update(row).eq('id',edit.id):db.from('issue_forms').insert(Object.assign({id:'t'+Date.now().toString(36),open:true},row));
  q.then(function(r){if(!fail(r)){edit=null;load()}})}
 /* replies are linked to their task in the database, so they are deleted first */
@@ -190,6 +205,8 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('button')
  if(a==='vw'){view=f;draw()} if(a==='ed'){edit=f;draw();scrollTo(0,0)} if(a==='xl')excel();
  if(a==='op')db.from('issue_forms').update({open:!f.open}).eq('id',f.id).then(function(r){if(!fail(r))load()});
  if(a==='rs')resetReplies(f);
+ if(a==='mkot')makeOvertime();
+ if(a==='dr')deleteReply(b.dataset.id);
  if(a==='dl')removeForm(f)});
 document.addEventListener('change',function(e){
  if(e.target&&e.target.id==='otFile')return readOvertimeFiles(e.target.files);
