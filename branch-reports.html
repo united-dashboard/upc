@@ -154,7 +154,7 @@ function excel(){
  for(var r=5;r<=6+rows.length;r++)ws.getRow(r).eachCell(function(c){c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin',color:{argb:'FFC9D4E6'}},bottom:{style:'thin',color:{argb:'FFC9D4E6'}},left:{style:'thin',color:{argb:'FFC9D4E6'}},right:{style:'thin',color:{argb:'FFC9D4E6'}}}});
  wb.xlsx.writeBuffer().then(function(buf){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=view.title.replace(/[\\\/:*?"<>|]/g,'-')+'.xlsx';a.click()})}
 /* overtime-only link: the pharmacist uploads the attendance sheet and these values are read from it */
-var OTF=[['رقم الموظف','text'],['رقم الهوية','text'],['الشهر','text'],['عدد الجمعات','number'],['الساعات الأساسية','number'],['ساعات الأوفرتايم','number'],['إجمالي الساعات','number']].map(function(x){return {l:x[0],t:x[1],s:false}});
+var OTF=[['رقم الموظف','text'],['رقم الهوية','text'],['الشهر','text'],['عدد الجمعات','number'],['الساعات الأساسية','number'],['ساعات الأوفرتايم','number'],['إجمالي الساعات','number'],['طريقة الإدخال','text']].map(function(x){return {l:x[0],t:x[1],s:false}});
 function makeOvertime(){
  if(!branches.length)return alert('ضيف فرع واحد على الأقل');
  var title=$('ti').value.trim()||'شيت الأوفرتايم';
