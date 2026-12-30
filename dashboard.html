@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>United Pharmacy — Enterprise Dashboard (Branch 430)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="dashboard_data.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, #0c4a6e, #1e293b);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; }
+    header .meta { font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .b-ok { background: rgba(34,197,94,.18); color: #4ade80; }
+    .b-warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .b-err { background: rgba(239,68,68,.18); color: #f87171; }
+    .b-info { background: rgba(56,189,248,.18); color: #7dd3fc; }
+    nav.tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 28px 0;
+      border-bottom: 1px solid var(--border);
+      background: #131c31;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+    }
+    nav.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); }
+    main { padding: 24px 28px; max-width: 1440px; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .kpi .value { font-size: 24px; font-weight: 700; color: var(--text); }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel h2 { font-size: 15px; margin-bottom: 14px; color: #e2e8f0; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    input[type="text"], select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+    th { color: var(--muted); font-weight: 600; background: #162033; position: sticky; top: 0; }
+    tr:hover td { background: rgba(255,255,255,.03); }
+    .table-wrap { max-height: 440px; overflow: auto; border-radius: 8px; border: 1px solid var(--border); }
+    .num { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; }
+    @media (max-width: 640px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      header, main, nav.tabs { padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>صيدلية المتحدة — لوحة القيادة المؤسسية</h1>
+      <div class="meta">فرع 430 &bull; بيانات مدمجة: المبيعات الفعلية + المخزون وأوامر الشراء التجريبية</div>
+    </div>
+    <span class="badge b-info" id="headerPeriod">2026-12-01 → 2026-12-28</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="overview">نظرة عامة</button>
+    <button data-tab="sales">المبيعات</button>
+    <button data-tab="inventory">المخزون</button>
+    <button data-tab="po">أوامر الشراء</button>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-pane active">
+      <div class="kpi-grid" id="overviewKpis"></div>
+      <div class="charts-grid">
+        <div class="panel"><h2>اتجاه المبيعات اليومية (SAR)</h2><canvas id="ovSalesChart" height="190"></canvas></div>
+        <div class="panel"><h2>توزيع حالة المخزون (عدد الأصناف)</h2><canvas id="ovInvChart" height="190"></canvas></div>
+      </div>
+      <div class="charts-grid">
+        <div class="panel"><h2>المبيعات حسب نوع الفاتورة</h2><canvas id="ovTypeChart" height="190"></canvas></div>
+        <div class="panel"><h2>قيمة أوامر الشراء حسب الحالة</h2><canvas id="ovPoChart" height="190"></canvas></div>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section id="tab-sales" class="tab-pane">
+      <div class="kpi-grid" id="salesKpis"></div>
+      <div class="panel">
+        <h2>أعلى 15 صنفاً مبيعاً (حسب صافي القيمة)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>كود الصنف</th><th>اسم الصنف</th><th class="num">الكمية المباعة</th><th class="num">الصافي (SAR)</th></tr></thead>
+            <tbody id="topItemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="tab-inventory" class="tab-pane">
+      <div class="kpi-grid" id="invKpis"></div>
+      <div class="panel">
+        <h2>أصناف المخزون (الأولوية للنواقص ثم الأعلى قيمة — أول 150 صنف)</h2>
+        <div class="toolbar">
+          <input type="text" id="invSearch" placeholder="بحث باسم أو كود الصنف..." />
+          <select id="invStatusFilter">
+            <option value="">كل الحالات</option>
+            <option value="Out of Stock">Out of Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Overstock">Overstock</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>كود الصنف</th><th>اسم الصنف</th><th class="num">الرصيد</th><th class="num">المتاح</th><th class="num">حد الطلب</th><th class="num">القيمة (SAR)</th><th>الانتهاء</th><th>الحالة</th></tr></thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PURCHASE ORDERS -->
+    <section id="tab-po" class="tab-pane">
+      <div class="kpi-grid" id="poKpis"></div>
+      <div class="panel"><h2>قيمة أوامر الشراء حسب المورد (SAR)</h2><canvas id="vendorChart" height="110"></canvas></div>
+      <div class="panel">
+        <h2>سجل أوامر الشراء (100 أمر شراء)</h2>
+        <div class="toolbar">
+          <input type="text" id="poSearch" placeholder="بحث برقم الأمر أو المورد..." />
+          <select id="poStatusFilter">
+            <option value="">كل الحالات</option>
+            <option value="Received">Received</option>
+            <option value="Partially Received">Partially Received</option>
+            <option value="Open">Open</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>التسليم المتوقع</th><th>المورد</th><th class="num">البنود</th><th class="num">المطلوب</th><th class="num">المستلم</th><th class="num">الإجمالي (SAR)</th><th>الحالة</th></tr></thead>
+            <tbody id="poBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const D = window.UPC_DATA;
+    const fmt = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtInt = n => Number(n || 0).toLocaleString('en-US');
+
+    function statusBadge(s) {
+      if (s === 'Out of Stock' || s === 'Cancelled') return `<span class="badge b-err">${s}</span>`;
+      if (s === 'Low Stock' || s === 'Partially Received' || s === 'Open') return `<span class="badge b-warn">${s}</span>`;
+      if (s === 'In Stock' || s === 'Received') return `<span class="badge b-ok">${s}</span>`;
+      return `<span class="badge b-info">${s}</span>`;
+    }
+
+    function kpiCard(label, value, sub = '') {
+      return `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+    }
+
+    // Tabs
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Overview KPIs
+    document.getElementById('overviewKpis').innerHTML = [
+      kpiCard('صافي المبيعات (SAR)', fmt(D.sales.netTotal), `${fmtInt(D.sales.invoices)} فاتورة`),
+      kpiCard('متوسط الفاتورة (SAR)', fmt(D.sales.avgInvoice), `${fmtInt(D.sales.qtyTotal)} وحدة مباعة`),
+      kpiCard('قيمة المخزون (SAR)', fmt(D.inventory.totalValue), `${fmtInt(D.inventory.totalSkus)} صنف`),
+      kpiCard('نواقص / نفاذ مخزون', fmtInt((D.inventory.statusCounts['Out of Stock'] || 0) + (D.inventory.statusCounts['Low Stock'] || 0)), `نفاذ: ${D.inventory.statusCounts['Out of Stock'] || 0} | منخفض: ${D.inventory.statusCounts['Low Stock'] || 0}`),
+      kpiCard('إجمالي أوامر الشراء (SAR)', fmt(D.po.totalValue), `${fmtInt(D.po.totalPOs)} أمر شراء`)
+    ].join('');
+
+    // Sales KPIs & table
+    document.getElementById('salesKpis').innerHTML = [
+      kpiCard('صافي المبيعات (SAR)', fmt(D.sales.netTotal)),
+      kpiCard('إجمالي الفواتير', fmtInt(D.sales.invoices)),
+      kpiCard('إجمالي الخصومات (SAR)', fmt(D.sales.discount)),
+      kpiCard('إجمالي الضريبة (SAR)', fmt(D.sales.vat))
+    ].join('');
+
+    document.getElementById('topItemsBody').innerHTML = D.sales.topItems.map((it, i) =>
+      `<tr><td>${i + 1}</td><td class="num">${it.mat}</td><td>${it.name}</td><td class="num">${fmtInt(it.qty)}</td><td class="num">${fmt(it.net)}</td></tr>`
+    ).join('');
+
+    // Inventory KPIs & table
+    document.getElementById('invKpis').innerHTML = [
+      kpiCard('إجمالي الأصناف (SKU)', fmtInt(D.inventory.totalSkus)),
+      kpiCard('إجمالي الوحدات', fmtInt(D.inventory.totalUnits)),
+      kpiCard('قيمة المخزون (SAR)', fmt(D.inventory.totalValue)),
+      kpiCard('أصناف نافذة (Out of Stock)', fmtInt(D.inventory.statusCounts['Out of Stock'] || 0))
+    ].join('');
+
+    function renderInv() {
+      const q = document.getElementById('invSearch').value.trim().toLowerCase();
+      const st = document.getElementById('invStatusFilter').value;
+      const rows = D.inventory.items.filter(x =>
+        (!st || x.status === st) &&
+        (!q || x.name.toLowerCase().includes(q) || x.mat.toLowerCase().includes(q))
+      );
+      document.getElementById('invBody').innerHTML = rows.map(x =>
+        `<tr><td class="num">${x.mat}</td><td>${x.name}</td><td class="num">${fmtInt(x.onHand)}</td><td class="num">${fmtInt(x.avail)}</td><td class="num">${fmtInt(x.reorder)}</td><td class="num">${fmt(x.value)}</td><td class="num">${x.expiry}</td><td>${statusBadge(x.status)}</td></tr>`
+      ).join('');
+    }
+    document.getElementById('invSearch').addEventListener('input', renderInv);
+    document.getElementById('invStatusFilter').addEventListener('change', renderInv);
+    renderInv();
+
+    // PO KPIs & table
+    document.getElementById('poKpis').innerHTML = [
+      kpiCard('عدد أوامر الشراء', fmtInt(D.po.totalPOs)),
+      kpiCard('إجمالي القيمة (SAR)', fmt(D.po.totalValue)),
+      kpiCard('الكمية المستلمة', fmtInt(D.po.receivedQty), `من أصل ${fmtInt(D.po.orderedQty)}`),
+      kpiCard('الكمية المعلقة', fmtInt(D.po.pendingQty))
+    ].join('');
+
+    function renderPo() {
+      const q = document.getElementById('poSearch').value.trim().toLowerCase();
+      const st = document.getElementById('poStatusFilter').value;
+      const rows = D.po.orders.filter(x =>
+        (!st || x.status === st) &&
+        (!q || x.po.toLowerCase().includes(q) || x.vendor.toLowerCase().includes(q))
+      );
+      document.getElementById('poBody').innerHTML = rows.map(x =>
+        `<tr><td class="num">${x.po}</td><td class="num">${x.date}</td><td class="num">${x.expected}</td><td>${x.vendor}</td><td class="num">${x.items}</td><td class="num">${fmtInt(x.ordered)}</td><td class="num">${fmtInt(x.received)}</td><td class="num">${fmt(x.total)}</td><td>${statusBadge(x.status)}</td></tr>`
+      ).join('');
+    }
+    document.getElementById('poSearch').addEventListener('input', renderPo);
+    document.getElementById('poStatusFilter').addEventListener('change', renderPo);
+    renderPo();
+
+    // Charts
+    if (window.Chart) {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.borderColor = '#334155';
+
+      new Chart(document.getElementById('ovSalesChart'), {
+        type: 'line',
+        data: {
+          labels: D.sales.daily.map(d => d.date.slice(5)),
+          datasets: [{
+            label: 'صافي المبيعات',
+            data: D.sales.daily.map(d => d.net),
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,.15)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+
+      const invLabels = Object.keys(D.inventory.statusCounts);
+      new Chart(document.getElementById('ovInvChart'), {
+        type: 'doughnut',
+        data: {
+          labels: invLabels,
+          datasets: [{
+            data: invLabels.map(k => D.inventory.statusCounts[k]),
+            backgroundColor: ['#22c55e', '#f59e0b', '#ef4444', '#a78bfa']
+          }]
+        }
+      });
+
+      new Chart(document.getElementById('ovTypeChart'), {
+        type: 'bar',
+        data: {
+          labels: D.sales.byType.map(x => x.type),
+          datasets: [{
+            label: 'SAR',
+            data: D.sales.byType.map(x => x.net),
+            backgroundColor: '#38bdf8',
+            borderRadius: 6
+          }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById('ovPoChart'), {
+        type: 'bar',
+        data: {
+          labels: D.po.byStatus.map(x => x.status),
+          datasets: [{
+            label: 'SAR',
+            data: D.po.byStatus.map(x => x.value),
+            backgroundColor: ['#22c55e', '#f59e0b', '#38bdf8', '#ef4444'],
+            borderRadius: 6
+          }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById('vendorChart'), {
+        type: 'bar',
+        data: {
+          labels: D.po.byVendor.map(x => x.vendor),
+          datasets: [{
+            label: 'قيمة أوامر الشراء (SAR)',
+            data: D.po.byVendor.map(x => x.value),
+            backgroundColor: '#a78bfa',
+            borderRadius: 6
+          }]
+        },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+      });
+    }
+  </script>
+</body>
+</html>
