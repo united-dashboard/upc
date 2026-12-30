@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>بلاغات ومهام الفروع</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box;font-family:Cairo,sans-serif}body{margin:0;background:#f4f6fb;color:#23306e}header{background:#23306e;color:#fff;padding:12px 18px;border-bottom:4px solid #f29420;display:flex;justify-content:space-between;align-items:center;gap:8px}header a{color:#fff;font-weight:700;margin-inline-start:14px}main{max-width:1400px;margin:auto;padding:14px}section{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:16px;margin-bottom:12px;overflow-x:auto}input,select,textarea{padding:9px;border:1px solid #c9d4e6;border-radius:9px;font-size:15px;max-width:100%}.w{width:100%;margin-top:8px}button{border:0;border-radius:9px;padding:8px 14px;background:#14a08c;color:#fff;font-weight:800;cursor:pointer}.r{background:#c22a4a}.s{background:#53657d}.q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#23306e;color:#fff;padding:8px}td{padding:8px;border-bottom:1px solid #e6ecf5;text-align:center;white-space:pre-line}</style></head><body>
-<header><b>📮 بلاغات ومهام الفروع</b><span><a href="branch-control.html">إظهار / إخفاء</a><a href="sales.html">رجوع</a></span></header><main id="m">جاري التحميل…</main>
+<header><b>📮 بلاغات ومهام الفروع</b><span><a href="branch-control.html">إظهار / إخفاء</a><a href="sales.html">رجوع</a></span></header><main id="m">جارٍ التحميل…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 var db=supabase.createClient('https://ctgrlgdughobzxvqmwnn.supabase.co','sb_publishable_L57jxcz4RJzK5e14rSHqfA_vbMmnFgg');
@@ -15,7 +15,7 @@ function branchNum(b){var m=String(b||'').match(/\d+/);return m?+m[0]:Infinity}
 function cmpBranch(a,b){var na=branchNum(a),nb=branchNum(b);return na!==nb?na-nb:String(a||'').localeCompare(String(b||''),'en',{numeric:true})}
 function normBranches(l){var u={};return (l||[]).map(fmtBranch).filter(function(x){return x&&!u[x]&&(u[x]=1)}).sort(cmpBranch)}
 function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,'').trim());return isNaN(n)?0:n}
-function parse(n){var p=String(n||'').split(MARK),m={f:[],p:true};try{if(p[1])m=JSON.parse(p[1])}catch(e){}return {note:p[0],f:m.f||[],p:m.p!==false,ot:!!m.ot,man:m.man}}
+function parse(n){var p=String(n||'').split(MARK),m={f:[],p:true};try{if(p[1])m=JSON.parse(p[1])}catch(e){}return {note:p[0],f:m.ot?OTF.concat((m.man||[]).filter(function(q){return !q.k}).map(function(q){return {l:q.l,t:q.t,s:false}})):m.f||[],p:m.p!==false,ot:!!m.ot,man:m.man}}
 function link(f){var u=new URL('report.html',location.href);return u.href+'?t='+encodeURIComponent(f.title.trim().replace(/[\s|?&#]+/g,'-')).replace(/%[89A-F][0-9A-F]/g,function(x){return x})+'&f='+encodeURIComponent(f.id)}
 function fail(r){if(r.error)alert(r.error.message);return !!r.error}
 function load(){Promise.all([db.from('issue_forms').select('*').order('created_at',{ascending:false}),db.from('issue_reports').select('*').order('id',{ascending:false}).limit(5000),db.from('dashboard_settings').select('value').eq('id','issue_branches').maybeSingle()]).then(function(a){
@@ -24,9 +24,9 @@ function qRow(q){return '<div class="q qr"><input class="ql" placeholder="الس
 function otTotals(){return otRows.reduce(function(a,x){a.fr+=x.fridays;a.ot+=x.overtime;a.ba+=x.basic;a.to+=x.total;return a},{fr:0,ot:0,ba:0,to:0})}
 function otSection(){
  var tot=otTotals();
- return '<section><h3>⏱️ قراءة شيتات الأوفرتايم (Overtime Sheet)</h3>'
+ return '<section><h3>⏱️ قراءة كشوف العمل الإضافي (Overtime Sheet)</h3>'
  +'<div class="q"><input id="otFile" type="file" accept=".xlsx,.xls,.csv" multiple>'
- +(otRows.length?'<button data-a="otxl">⬇ تصدير Excel</button><button class="r" data-a="otclr">مسح</button>':'')+'</div>'
+ +(otRows.length?'<button data-a="otxl">⬇ تصدير Excel</button><button class="r" data-a="otclr">حذف</button>':'')+'</div>'
  +(otRows.length?'<table><tr><th>الفرع</th><th>اسم الموظف</th><th>رقم الموظف (ID / Sub ID)</th><th>رقم الهوية</th><th>الشهر</th><th>عدد الجمعات</th><th>ساعات Overtime</th><th>ساعات Basic</th><th>إجمالي الساعات</th></tr>'
  +otRows.map(function(x){return '<tr><td>'+esc(x.branch)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.empId)+'</td><td>'+esc(x.natId)+'</td><td>'+esc(x.month)+'</td><td><b>'+x.fridays+'</b></td><td><b>'+x.overtime+'</b></td><td>'+x.basic+'</td><td>'+x.total+'</td></tr>'}).join('')
  +'<tr style="font-weight:800;background:#eef6fa"><td colspan="5">الإجمالي ('+otRows.length+' موظف)</td><td>'+tot.fr+'</td><td>'+tot.ot+'</td><td>'+tot.ba+'</td><td>'+tot.to+'</td></tr></table>':'')
@@ -36,14 +36,14 @@ function draw(){
  var e=edit?parse(edit.note):{note:'',f:[],p:true};
  var h='<section><h3>الفروع</h3>'+branches.map(function(b,i){return '<button class="s" data-a="bd" data-i="'+i+'">'+esc(b)+' ✕</button> '}).join('')+'<div class="q"><input id="nb" placeholder="اسم أو رقم الفرع"><button data-a="ba">إضافة فرع</button></div></section>'
  +otSection()
- +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea>'+(e.ot?otEditor(e)+'<div hidden>':'<div id="qs">'+e.f.map(qRow).join('')+'</div>')+'<div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة الأوفرتايم</button><button data-a="mkot">⏱ إنشاء رابط أوفرتايم فقط (قراءة الشيت)</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p>'+(e.ot?'</div>':'')+'<button data-a="save">'+(edit?'حفظ التعديل':'إنشاء اللينك')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
- +'<section><h3>المهام واللينكات</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مقفول)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ اللينك'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'قفل':'فتح'],['rs','تصفير الردود'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'||x[0]==='rs'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
+ +'<section><h3>'+(edit?'تعديل المهمة':'مهمة جديدة')+'</h3><input id="ti" class="w" placeholder="اسم المهمة (عربي أو إنجليزي)" value="'+esc(edit?edit.title:'')+'"><textarea id="no" class="w" placeholder="تعليمات (اختياري)">'+esc(e.note)+'</textarea>'+(e.ot?otEditor(e)+'<div hidden>':'<div id="qs">'+e.f.map(qRow).join('')+'</div>')+'<div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="ot">+ أسئلة العمل الإضافي</button><button data-a="mkot">⏱ إنشاء رابط للعمل الإضافي فقط</button></div><p><label><input type="checkbox" id="pb"'+(e.p?' checked':'')+'> إظهار خانتي الأولوية وتفاصيل المشكلة</label></p>'+(e.ot?'</div>':'')+'<button data-a="save">'+(edit?'حفظ التعديل':'إنشاء الرابط')+'</button> '+(edit?'<button class="s" data-a="cancel">إلغاء</button>':'')+'</section>'
+ +'<section><h3>المهام والروابط</h3><table><tr><th>المهمة</th><th>الردود</th><th></th></tr>'+forms.map(function(f){return '<tr><td>'+esc(f.title)+(f.open?'':' (مغلق)')+'</td><td>'+reps.filter(function(r){return r.form_id===f.id}).length+'</td><td>'+[['cp','نسخ الرابط'],['wa','واتساب'],['vw','الردود'],['ed','تعديل'],['op',f.open?'إغلاق':'فتح'],['rs','حذف جميع الردود'],['dl','حذف']].map(function(x){return '<button '+(x[0]==='dl'||x[0]==='rs'?'class="r" ':'')+'data-a="'+x[0]+'" data-id="'+esc(f.id)+'">'+x[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+'</table></section>';
  if(view)h+='<section><h3>ردود: '+esc(view.title)+'</h3><button data-a="xl">⬇ Excel</button>'+replyTable()+'</section>';
  $('m').innerHTML=h}
 function mine(){return reps.filter(function(r){return r.form_id===view.id}).sort(function(a,b){return cmpBranch(a.branch,b.branch)})}
 /* numeric questions that are added into the total */
 function sums(){return parse(view.note).f.filter(function(q){return q.t==='number'&&q.s!==false}).map(function(q){return q.l})}
-function values(r,cols){var o={},rest=[];String(r.details||'').split('\n').forEach(function(l){var c=cols.filter(function(k){return l.indexOf(k+': ')===0})[0];if(c)o[c]=l.slice(c.length+2);else if(l!=='-')rest.push(l)});o._rest=rest.join(' ');return o}
+function values(r,cols){var o={},rest=[];String(r.details||'').replace(/عدد الجمعات: /g,'عدد أيام الجمعة: ').split('\n').forEach(function(l){var c=cols.filter(function(k){return l.indexOf(k+': ')===0})[0];if(c)o[c]=l.slice(c.length+2);else if(l!=='-')rest.push(l)});o._rest=rest.join(' ');return o}
 function total(r){var cols=sums(),v=values(r,cols);return cols.reduce(function(a,c){return a+(+v[c]||0)},0)}
 function findMeta(grid,re){
  for(var r=0;r<Math.min(15,grid.length);r++){
@@ -122,21 +122,21 @@ function readOvertimeFiles(files){
 }
 function exportOvertimeExcel(){
  if(!otRows.length)return alert('ارفع شيت أوفرتايم واحد على الأقل.');
- var head=['الفرع','اسم الموظف','رقم الموظف (ID / Sub ID)','رقم الهوية','الشهر','عدد الجمعات','ساعات Overtime','ساعات Basic','إجمالي الساعات'];
+ var head=['الفرع','اسم الموظف','رقم الموظف (ID / Sub ID)','رقم الهوية','الشهر','عدد أيام الجمعة','ساعات Overtime','ساعات Basic','إجمالي الساعات'];
  var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('ملخص الأوفرتايم',{views:[{rightToLeft:true}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
  ws.addImage(wb.addImage({base64:LOGO,extension:LOGO.indexOf('image/png')>0?'png':'jpeg'}),{tl:{col:0,row:0},ext:{width:100,height:80}});
  ws.getRow(1).height=30;ws.getRow(2).height=22;ws.getRow(3).height=20;
- ws.getCell('B1').value='صيدلية المتحدة — ملخص ساعات الأوفرتايم والجمعات';ws.getCell('B1').font={bold:true,size:16,color:{argb:'FF23306E'}};
+ ws.getCell('B1').value='صيدلية المتحدة — ملخص ساعات العمل الإضافي وأيام الجمعة';ws.getCell('B1').font={bold:true,size:16,color:{argb:'FF23306E'}};
  ws.getCell('B2').value='تاريخ الإصدار '+new Date().toLocaleDateString('en-GB');
  var rows=otRows.map(function(x){return [x.branch,x.name,x.empId,x.natId,x.month,x.fridays,x.overtime,x.basic,x.total]});
  ws.addTable({name:'OvertimeSummary',ref:'A5',headerRow:true,totalsRow:true,style:{theme:'TableStyleMedium2',showRowStripes:true},
-  columns:head.map(function(h){return h==='رقم الموظف'?'رقم الساب':h}).map(function(h,i){return {name:h,filterButton:true,totalsRowFunction:i>=5?'sum':'none',totalsRowLabel:i===0?'المجموع':undefined}}),rows:rows});
+  columns:head.map(shown).map(function(h,i){return {name:h,filterButton:true,totalsRowFunction:i>=5?'sum':'none',totalsRowLabel:i===0?'المجموع':undefined}}),rows:rows});
  head.forEach(function(h,i){ws.getColumn(i+1).width=Math.max(14,Math.min(34,h.length+6))});
  for(var r=5;r<=6+rows.length;r++)ws.getRow(r).eachCell(function(c){c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin',color:{argb:'FFC9D4E6'}},bottom:{style:'thin',color:{argb:'FFC9D4E6'}},left:{style:'thin',color:{argb:'FFC9D4E6'}},right:{style:'thin',color:{argb:'FFC9D4E6'}}}});
  wb.xlsx.writeBuffer().then(function(buf){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download='Overtime-Summary.xlsx';a.click()});
 }
 function excel(){
- var qs=parse(view.note).f,cols=qs.map(function(q){return q.l}),add=sums(),list=mine();if(!list.length)return alert('مفيش ردود لسه.');
+ var qs=parse(view.note).f,cols=qs.map(function(q){return q.l}),add=sums(),list=mine();if(!list.length)return alert('لا توجد ردود حتى الآن.');
  var head=['التاريخ','الفرع','الاسم'].concat(cols,add.length?['الإجمالي']:[],['تفاصيل','الحالة']),uniq={};
  head=head.map(function(h){uniq[h]=(uniq[h]||0)+1;return uniq[h]>1?h+' '+uniq[h]:h});
  var wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('الردود',{views:[{rightToLeft:true}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
@@ -149,58 +149,60 @@ function excel(){
   if(add.length)row.push({formula:add.map(function(c){return ws.getColumn(4+cols.indexOf(c)).letter+(6+n)}).join('+').replace(/([A-Z]+\d+)/g,'N($1)'),result:total(r)});
   row.push(v._rest,{new:'جديد',doing:'جاري',done:'تم'}[r.status]||r.status||'');return row});
  ws.addTable({name:'Replies',ref:'A5',headerRow:true,totalsRow:true,style:{theme:'TableStyleMedium2',showRowStripes:true},
-  columns:head.map(function(h){return h==='رقم الموظف'?'رقم الساب':h}).map(function(h,i){var q=qs[i-3],num=(q&&q.t==='number')||h==='الإجمالي';return {name:h,filterButton:true,totalsRowFunction:num?'sum':'none',totalsRowLabel:i===0?'المجموع':undefined}}),rows:rows});
+  columns:head.map(shown).map(function(h,i){var q=qs[i-3],num=(q&&q.t==='number')||h==='الإجمالي';return {name:h,filterButton:true,totalsRowFunction:num?'sum':'none',totalsRowLabel:i===0?'المجموع':undefined}}),rows:rows});
  head.forEach(function(h,i){ws.getColumn(i+1).width=Math.max(i===0?22:14,Math.min(34,h.length+6))});
  for(var r=5;r<=6+rows.length;r++)ws.getRow(r).eachCell(function(c){c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:{style:'thin',color:{argb:'FFC9D4E6'}},bottom:{style:'thin',color:{argb:'FFC9D4E6'}},left:{style:'thin',color:{argb:'FFC9D4E6'}},right:{style:'thin',color:{argb:'FFC9D4E6'}}}});
+ if(parse(view.note).ot)ws.getColumn(3).hidden=true;
  wb.xlsx.writeBuffer().then(function(buf){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf]));a.download=view.title.replace(/[\\\/:*?"<>|]/g,'-')+'.xlsx';a.click()})}
 /* overtime-only link: the pharmacist uploads the attendance sheet and these values are read from it */
-var OTF=[['رقم الموظف','text'],['رقم الهوية','text'],['الشهر','text'],['عدد الجمعات','number'],['الساعات الأساسية','number'],['ساعات الأوفرتايم','number'],['إجمالي الساعات','number'],['طريقة الإدخال','text']].map(function(x){return {l:x[0],t:x[1],s:false}});
+var OTF=[['رقم الموظف','text'],['رقم الهوية','text'],['ساعات الأوفرتايم','number'],['عدد أيام الجمعة','number'],['طريقة الإدخال','text']].map(function(x){return {l:x[0],t:x[1],s:false}});
+function shown(h){return h==='رقم الموظف'?'رقم الساب':h==='ساعات الأوفرتايم'?'ساعات العمل الإضافي':h}
 function manRow(q){return qRow(q).replace('class="q qr"','class="q qr" data-k="'+esc(q.k||'')+'"')}
-function otEditor(e){return '<h4>أسئلة الإدخال اليدوي</h4><p>اسم الصيدلية ثابت. مسح رقم الساب أو الهوية بيضعف منع التكرار.</p><div id="qs">'+(e.man||MANDEF).map(manRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="mdef">رجّع الأسئلة الأساسية</button></div>'}
+function otEditor(e){return '<h4>أسئلة الإدخال اليدوي</h4><p>سؤال اسم الصيدلية ثابت. وتظهر هذه الأسئلة نفسها عند رفع الملف. حذف رقم الساب أو رقم الهوية يُضعف منع التكرار.</p><div id="qs">'+(e.man||MANDEF).map(function(q){var old={ot:['ساعات الأوفرتايم'],fr:['عدد الجمع','عدد الجمعة','عدد الجمعات']}[q.k];return old&&old.indexOf(q.l)>-1?Object.assign({},q,{l:MANDEF.filter(function(d){return d.k===q.k})[0].l}):q}).map(manRow).join('')+'</div><div class="q"><button data-a="q">+ إضافة سؤال</button><button class="s" data-a="mdef">استعادة الأسئلة الأساسية</button></div>'}
 /* the four built-in answers keep fixed column names, so the duplicate lock and Excel still work */
 function otMeta(){
  var man=[].map.call(document.querySelectorAll('.qr'),function(d){var v=function(c){return d.querySelector(c)};return {k:d.dataset.k||'',l:v('.ql').value.trim().replace(/:/g,'-'),t:v('.qt').value,o:v('.qo').value.split(/[,،]/).map(function(x){return x.trim()}).filter(Boolean),r:v('.qn').checked}}).filter(function(q){return q.l});
  var extra=man.filter(function(q){return !q.k&&!OTF.some(function(x){return x.l===q.l})}).map(function(q){return {l:q.l,t:q.t,s:false}});
  return {f:OTF.concat(extra),p:false,ot:true,man:man}}
-var MANDEF=[{k:'sap',l:'رقم الساب',t:'number',r:true},{k:'nid',l:'رقم الهوية / الإقامة',t:'text',r:true},{k:'ot',l:'ساعات الأوفرتايم',t:'number',r:true},{k:'fr',l:'عدد الجمعات',t:'number',r:true}];
+var MANDEF=[{k:'sap',l:'رقم الساب',t:'text',r:true},{k:'nid',l:'رقم الهوية / الإقامة',t:'text',r:true},{k:'ot',l:'ساعات العمل الإضافي',t:'number',r:true},{k:'fr',l:'عدد أيام الجمعة',t:'number',r:true}];
 function makeOvertime(){
- if(!branches.length)return alert('ضيف فرع واحد على الأقل');
- var title=$('ti').value.trim()||'شيت الأوفرتايم';
+ if(!branches.length)return alert('أضف فرعًا واحدًا على الأقل');
+ var title=$('ti').value.trim()||'كشف العمل الإضافي';
  db.from('issue_forms').insert({id:'t'+Date.now().toString(36),open:true,title:title,branches:branches,note:$('no').value.trim()+MARK+JSON.stringify({f:OTF,p:false,ot:true})}).then(function(r){if(!fail(r))load()})}
 function deleteReply(id){
  var x=reps.filter(function(r){return String(r.id)===String(id)})[0];
- if(!x||!confirm('تمسح رد '+(x.reporter||'')+' نهائيًا؟'))return;
- db.from('issue_reports').delete().eq('id',x.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بالمسح (صلاحيات الحذف).');load()})}
+ if(!x||!confirm('هل تريد حذف رد '+(x.reporter||'')+' نهائيًا؟'))return;
+ db.from('issue_reports').delete().eq('id',x.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('لم تسمح قاعدة البيانات بالحذف (صلاحيات الحذف).');load()})}
 function replyTable(){
  var ot=parse(view.note).ot,cols=ot?parse(view.note).f.map(function(q){return q.l}):[],add=sums();
- var head=['التاريخ','الفرع','الاسم'].concat(ot?cols:['الرد'],add.length?['الإجمالي']:[],['الحالة','']);
- return '<table><tr>'+head.map(function(h){return h==='رقم الموظف'?'رقم الساب':h}).map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+mine().map(function(r){var v=ot?values(r,cols):null;
-  return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(fmtBranch(r.branch))+'</td><td>'+esc(r.reporter)+'</td>'+(ot?cols.map(function(c){var bad=c==='إجمالي الساعات'&&v[c]&&Math.abs((+v['الساعات الأساسية']||0)+(+v['ساعات الأوفرتايم']||0)-(+v[c]||0))>0.01;return '<td'+(bad?' style="background:#fdecef;color:#c22a4a;font-weight:800" title="الأساسي + الأوفرتايم لا يساوي الإجمالي"':'')+'>'+esc(v[c]||'—')+(bad?' ⚠️':'')+'</td>'}).join(''):'<td>'+esc(r.details)+'</td>')+(add.length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td><td><button class="r" data-a="dr" data-id="'+esc(r.id)+'">مسح</button></td></tr>'}).join('')+'</table>'}
+ var head=['التاريخ','الفرع'].concat(ot?[]:['الاسم'],ot?cols:['الرد'],add.length?['الإجمالي']:[],['الحالة','']);
+ return '<table><tr>'+head.map(shown).map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr>'+mine().map(function(r){var v=ot?values(r,cols):null;
+  return '<tr><td>'+esc(new Date(r.created_at).toLocaleString('en-GB'))+'</td><td>'+esc(fmtBranch(r.branch))+'</td>'+(ot?'':'<td>'+esc(r.reporter)+'</td>')+(ot?cols.map(function(c){var bad=c==='إجمالي الساعات'&&v[c]&&Math.abs((+v['الساعات الأساسية']||0)+(+v['ساعات الأوفرتايم']||0)-(+v[c]||0))>0.01;return '<td'+(bad?' style="background:#fdecef;color:#c22a4a;font-weight:800" title="الأساسي + الأوفرتايم لا يساوي الإجمالي"':'')+'>'+esc(v[c]||'—')+(bad?' ⚠️':'')+'</td>'}).join(''):'<td>'+esc(r.details)+'</td>')+(add.length?'<td><b>'+total(r)+'</b></td>':'')+'<td><select data-st="'+r.id+'">'+[['new','جديد'],['doing','جاري'],['done','تم']].map(function(o){return '<option value="'+o[0]+'"'+(r.status===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td><td><button class="r" data-a="dr" data-id="'+esc(r.id)+'">حذف</button></td></tr>'}).join('')+'</table>'}
 function saveForm(){var title=$('ti').value.trim();if(!title)return alert('اكتب اسم المهمة');
  var f=[].map.call(document.querySelectorAll('.qr'),function(d){var v=function(c){return d.querySelector(c)};return {l:v('.ql').value.trim().replace(/:/g,'-'),t:v('.qt').value,o:v('.qo').value.split(/[,،]/).map(function(s){return s.trim()}).filter(Boolean),r:v('.qn').checked,s:v('.qs').checked}}).filter(function(q){return q.l});
- if(!branches.length)return alert('ضيف فرع واحد على الأقل');
+ if(!branches.length)return alert('أضف فرعًا واحدًا على الأقل');
  var row={title:title,note:$('no').value.trim()+MARK+JSON.stringify(edit&&parse(edit.note).ot?otMeta():{f:f,p:$('pb').checked||!f.length}),branches:branches};
  var q=edit?db.from('issue_forms').update(row).eq('id',edit.id):db.from('issue_forms').insert(Object.assign({id:'t'+Date.now().toString(36),open:true},row));
  q.then(function(r){if(!fail(r)){edit=null;load()}})}
 /* replies are linked to their task in the database, so they are deleted first */
 function removeForm(f){
  var n=reps.filter(function(r){return r.form_id===f.id}).length;
- if(!confirm(n?'المهمة "'+f.title+'" عليها '+n+' رد، والردود هتتمسح معاها نهائيًا. نزّل Excel الأول لو محتاجها. تمسح؟':'تمسح المهمة "'+f.title+'"؟'))return;
+ if(!confirm(n?'المهمة "'+f.title+'" عليها '+n+' رد، وستُحذف الردود معها نهائيًا. نزّل ملف Excel أولًا إن كنت تحتاج إليها. هل تريد الحذف؟':'هل تريد حذف المهمة "'+f.title+'"؟'))return;
  (n?db.from('issue_reports').delete().eq('form_id',f.id).select('id'):Promise.resolve({data:[]})).then(function(r){
   if(fail(r))return;
-  if(n&&!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف). تقدر تقفل المهمة بدل ما تمسحها.');
-  return db.from('issue_forms').delete().eq('id',f.id).select('id').then(function(x){if(fail(x))return;if(!(x.data||[]).length)alert('المهمة ما اتمسحتش (صلاحيات الحذف).');view=null;load()})})}
+  if(n&&!(r.data||[]).length)return alert('لم تسمح قاعدة البيانات بحذف الردود (صلاحيات الحذف). يمكنك إغلاق المهمة بدلًا من حذفها.');
+  return db.from('issue_forms').delete().eq('id',f.id).select('id').then(function(x){if(fail(x))return;if(!(x.data||[]).length)alert('لم تُحذف المهمة (صلاحيات الحذف).');view=null;load()})})}
 /* reset: delete this task's replies only; the task and its link stay as they are */
 function resetReplies(f){
  var n=reps.filter(function(r){return r.form_id===f.id}).length;
- if(!n)return alert('مفيش ردود على المهمة دي.');
- if(!confirm('هتمسح '+n+' رد من "'+f.title+'" نهائيًا، واللينك هيفضل زي ما هو. نزّلت Excel؟ تمسح؟'))return;
- db.from('issue_reports').delete().eq('form_id',f.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('قاعدة البيانات ما سمحتش بمسح الردود (صلاحيات الحذف).');load()})}
+ if(!n)return alert('لا توجد ردود على هذه المهمة.');
+ if(!confirm('سيتم حذف '+n+' رد من "'+f.title+'" نهائيًا، ويبقى الرابط كما هو. هل نزّلت ملف Excel وتريد الحذف؟'))return;
+ db.from('issue_reports').delete().eq('form_id',f.id).select('id').then(function(r){if(fail(r))return;if(!(r.data||[]).length)return alert('لم تسمح قاعدة البيانات بحذف الردود (صلاحيات الحذف).');load()})}
 function setBranches(l){l=normBranches(l);db.from('dashboard_settings').upsert({id:'issue_branches',value:{list:l}}).then(function(r){if(!fail(r)){branches=l;draw()}})}
 document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var a=b.dataset.a,f=forms.filter(function(x){return String(x.id)===b.dataset.id})[0];
  if(a==='in')return db.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value}).then(function(r){if(!fail(r))load()});
  if(a==='q')$('qs').insertAdjacentHTML('beforeend',qRow({l:'',t:'text'}));
- if(a==='ot')$('qs').insertAdjacentHTML('beforeend',[{l:'تاريخ اليوم',t:'date',r:1},{l:'الساعات الأساسية',t:'number',r:1},{l:'ساعات الأوفرتايم',t:'number'},{l:'ساعات الجمعة',t:'number'},{l:'ساعات الإجازات الرسمية',t:'number'}].map(qRow).join(''));
+ if(a==='ot')$('qs').insertAdjacentHTML('beforeend',[{l:'تاريخ اليوم',t:'date',r:1},{l:'الساعات الأساسية',t:'number',r:1},{l:'ساعات العمل الإضافي',t:'number'},{l:'ساعات الجمعة',t:'number'},{l:'ساعات الإجازات الرسمية',t:'number'}].map(qRow).join(''));
  if(a==='rm')b.closest('.qr').remove();
  if(a==='ba'){var v=fmtBranch($('nb').value);if(v&&branches.indexOf(v)<0)setBranches(branches.concat(v))}
  if(a==='bd')setBranches(branches.filter(function(x,i){return i!=b.dataset.i}));
@@ -208,7 +210,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('button')
  if(a==='otclr'){otRows=[];draw()}
  if(a==='save')saveForm();
  if(a==='cancel'){edit=null;draw()}
- if(a==='cp'){var tx=f.title+'\n'+link(f);navigator.clipboard.writeText(tx).then(function(){b.textContent='✓ اتنسخ'},function(){prompt('انسخ:',tx)})}
+ if(a==='cp'){var tx=f.title+'\n'+link(f);navigator.clipboard.writeText(tx).then(function(){b.textContent='✓ تم النسخ'},function(){prompt('انسخ:',tx)})}
  if(a==='wa')window.open('https://wa.me/?text='+encodeURIComponent(f.title+'\n'+link(f)),'_blank');
  if(a==='vw'){view=f;draw()} if(a==='ed'){edit=f;draw();scrollTo(0,0)} if(a==='xl')excel();
  if(a==='op')db.from('issue_forms').update({open:!f.open}).eq('id',f.id).then(function(r){if(!fail(r))load()});
