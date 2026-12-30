@@ -119,16 +119,24 @@ var fields=[],ot=null;
 function overtime(){
  ot={data:null};$('std').hidden=true;$('dt').required=false;$('dt').value='';
  var nm=$('nm');nm.readOnly=true;nm.placeholder='بيتقري من الشيت';
- $('xf').innerHTML='<label><span>شيت الحضور والأوفرتايم (Excel) *</span><input type="file" id="otf" accept=".xlsx,.xls" required></label><label><span>رقم الهوية / الإقامة *</span><input id="nid" inputmode="numeric" required pattern="[0-9]{10}" title="10 أرقام"></label><div id="otv" style="background:#eaf6f5;border-radius:12px;padding:12px;font-weight:700;white-space:pre-line" hidden></div>';
+ $('xf').innerHTML='<div style="display:flex;gap:18px;font-weight:800;margin:8px 0"><label style="display:flex;gap:6px;width:auto"><input type="radio" name="om" value="sheet" checked style="width:auto"> رفع الشيت</label><label style="display:flex;gap:6px;width:auto"><input type="radio" name="om" value="man" style="width:auto"> إدخال يدوي</label></div><div id="osh"><label><span>شيت الحضور والأوفرتايم (Excel) *</span><input type="file" id="otf" accept=".xlsx,.xls" required></label></div><div id="oman" hidden><label><span>رقم الموظف *</span><input id="m_id"></label><label><span>الشهر *</span><input type="month" id="m_mo"></label><label><span>الساعات الأساسية *</span><input type="number" id="m_ba" min="0" max="744" step="any"></label><label><span>ساعات الأوفرتايم *</span><input type="number" id="m_ot" min="0" max="744" step="any"></label><label><span>عدد الجمعات *</span><input type="number" id="m_fr" min="0" max="5" step="1"></label></div><label><span>رقم الهوية / الإقامة *</span><input id="nid" inputmode="numeric" required pattern="[0-9]{10}" title="10 أرقام"></label><div id="otv" style="background:#eaf6f5;border-radius:12px;padding:12px;font-weight:700;white-space:pre-line" hidden></div>';
  $('otf').addEventListener('change',function(){var f=this.files[0],box=$('otv'),inp=this;ot.data=null;nm.value='';box.hidden=true;inp.setCustomValidity('');if(!f)return;
   f.arrayBuffer().then(function(buf){var wb=XLSX.read(buf,{type:'array'}),d=parseOvertimeGrid(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}),'');
    if(!d.name||d.empId==='—'||!(d.total>0))throw 0;
    ot.data=d;nm.value=d.name;[].forEach.call($('br').options,function(o){if(fmtBranch(o.value)===d.branch)$('br').value=o.value});
    box.hidden=false;box.textContent=['الاسم: '+d.name,'رقم الموظف: '+d.empId,'الساعات الأساسية: '+d.basic,'ساعات الأوفرتايم: '+d.overtime,'إجمالي الساعات: '+d.total,'عدد الجمعات: '+d.fridays].join('\n');
   }).catch(function(){inp.setCustomValidity('الملف مش مقروء. ارفع شيت الحضور بعد ما تملاه وتحفظه في Excel.');inp.reportValidity()})});
- $('again').addEventListener('click',function(){ot.data=null;$('otf').value='';$('nid').value='';$('otv').hidden=true;nm.value=''});
+ [].forEach.call(document.getElementsByName('om'),function(x){x.addEventListener('change',function(){setMode(this.value==='man')})});
+ ['m_ba','m_ot'].forEach(function(id){$(id).addEventListener('input',manualTotal)});
+ $('again').addEventListener('click',function(){['m_id','m_mo','m_ba','m_ot','m_fr'].forEach(function(id){$(id).value=''});document.getElementsByName('om')[0].checked=true;setMode(false);ot.data=null;$('otf').value='';$('nid').value='';$('otv').hidden=true;nm.value=''});
 }
-function otAnswers(){var d=ot.data;return ['رقم الموظف: '+d.empId,'رقم الهوية: '+$('nid').value.trim(),'الشهر: '+d.month,'عدد الجمعات: '+d.fridays,'الساعات الأساسية: '+d.basic,'ساعات الأوفرتايم: '+d.overtime,'إجمالي الساعات: '+d.total].join('\n')}
+function setMode(man){
+ ot.manual=man;ot.data=null;$('osh').hidden=man;$('oman').hidden=!man;$('otf').required=!man;$('otf').value='';$('otf').setCustomValidity('');
+ ['m_id','m_mo','m_ba','m_ot','m_fr'].forEach(function(id){$(id).required=man});
+ var nm=$('nm');nm.readOnly=!man;nm.required=true;nm.value='';nm.placeholder=man?'الاسم':'بيتقري من الشيت';$('otv').hidden=true}
+function manualTotal(){var t=Math.round((num($('m_ba').value)+num($('m_ot').value))*100)/100;$('otv').hidden=false;$('otv').textContent='إجمالي الساعات: '+t;return t}
+function manualData(){return {empId:$('m_id').value.trim(),month:$('m_mo').value,basic:num($('m_ba').value),overtime:num($('m_ot').value),fridays:num($('m_fr').value),total:manualTotal()}}
+function otAnswers(){var d=ot.manual?manualData():ot.data;return ['طريقة الإدخال: '+(ot.manual?'يدوي':'من الشيت'),'رقم الموظف: '+d.empId,'رقم الهوية: '+$('nid').value.trim(),'الشهر: '+d.month,'عدد الجمعات: '+d.fridays,'الساعات الأساسية: '+d.basic,'ساعات الأوفرتايم: '+d.overtime,'إجمالي الساعات: '+d.total].join('\n')}
 
 function custom(){var p=String(form.note||'').split('\n##F##'),m={};try{m=JSON.parse(p[1]||'{}')}catch(e){}form.note=p[0];fields=m.f||[];
  if(m.ot){fields=[];return overtime()}
@@ -144,5 +152,5 @@ function answers(){if(ot)return otAnswers();return fields.map(function(x){return
 db.from('issue_forms').select('id,title,note,branches,open').eq('id',q.get('f')||'').maybeSingle().then(function(r){
  if(r.error){state='net'}else if(!r.data||!r.data.open){state='closed'}else{form=r.data;custom();state='ready';$('br').innerHTML='<option value=""></option>';(form.branches||[]).slice().sort(cmpBranch).forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=fmtBranch(b);$('br').appendChild(o)});$('br').value=load('up_r_branch');if($('br').selectedIndex<0)$('br').value=''}paint()},function(){state='net';paint()});
 $('f').onsubmit=function(e){e.preventDefault();save('up_r_name',$('nm').value.trim());save('up_r_branch',$('br').value);state='sending';paint();
- db.from('issue_reports').insert({form_id:form.id,branch:$('br').value,reporter:$('nm').value.trim(),priority:$('pr').value,details:answers()}).then(function(r){state=r.error?'fail':'done';paint()},function(){state='fail';paint()})};
+ db.from('issue_reports').insert({form_id:form.id,branch:$('br').value,reporter:$('nm').value.trim(),priority:$('pr').value,details:answers()}).then(function(r){if(r.error&&/DUPLICATE_OT/.test(r.error.message)){state='ready';paint();return alert(t('You already submitted on this link. Ask the admin to delete your reply before sending again.','إنت سجلت قبل كده على اللينك ده (رقم الموظف أو الهوية). لازم الأدمن يمسح ردك الأول عشان تقدر تبعت تاني.'))}state=r.error?'fail':'done';paint()},function(){state='fail';paint()})};
 })();</script></body></html>
