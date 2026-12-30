@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "currency": "SAR",
+  "timezone": "Asia/Riyadh",
+  "kpis": [
+    {
+      "id": "net_revenue_ex_vat",
+      "name_en": "Net Revenue (Excl. VAT)",
+      "name_ar": "صافي المبيعات (بدون ضريبة)",
+      "formula": "SUM(tx_sales_headers.net_amount_ex_vat)",
+      "owner": "Commercial",
+      "vat_mode": "EXCLUDING_VAT"
+    },
+    {
+      "id": "gross_sales_inc_vat",
+      "name_en": "Total Sales (Incl. VAT)",
+      "name_ar": "إجمالي المبيعات (شامل الضريبة)",
+      "formula": "SUM(tx_sales_headers.gross_amount)",
+      "owner": "Commercial",
+      "vat_mode": "INCLUDING_VAT"
+    },
+    {
+      "id": "weighted_base_demand",
+      "name_en": "Weighted Historical Baseline",
+      "name_ar": "الأساس التاريخي المرجح",
+      "formula": "(LY * 0.60) + (LLY * 0.40)",
+      "owner": "Demand Planning",
+      "vat_mode": "N/A"
+    },
+    {
+      "id": "seasonal_final_forecast",
+      "name_en": "Seasonal Final Forecast",
+      "name_ar": "التوقع النهائي الموسمي",
+      "formula": "Base_Demand * Growth_Factor * Branch_Seasonal_Index * Product_Seasonal_Index + Approved_Campaign_Demand",
+      "owner": "Demand Planning",
+      "vat_mode": "N/A"
+    },
+    {
+      "id": "inventory_position",
+      "name_en": "Inventory Position",
+      "name_ar": "المركز المخزوني",
+      "formula": "Usable_On_Hand + Confirmed_Incoming_PO + Approved_Incoming_Transfers - Allocated - Backorders - Reservations",
+      "owner": "Supply Chain",
+      "vat_mode": "N/A"
+    },
+    {
+      "id": "wape",
+      "name_en": "Weighted Absolute Percentage Error (WAPE)",
+      "name_ar": "نسبة الخطأ المرجحة للتوقع",
+      "formula": "SUM(ABS(Actual - Forecast)) / NULLIF(SUM(Actual), 0)",
+      "owner": "Demand Planning",
+      "vat_mode": "N/A"
+    }
+  ]
+}
