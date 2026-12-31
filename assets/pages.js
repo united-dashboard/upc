@@ -158,3 +158,7 @@
   },300);
 })();
 
+
+/* Planning centre link in the side menu */
+(function(){var n=0,t=setInterval(function(){var side=document.querySelector('#upSide .sd-items');if(++n>100)clearInterval(t);if(!side||side.querySelector('[data-plan]'))return;clearInterval(t);
+var b=document.createElement('button');b.type='button';b.className='sd-item';b.setAttribute('data-plan','1');b.innerHTML='<span class="ic">📦</span><span>مركز التخطيط</span>';b.onclick=function(){location.href='planning.html'};side.appendChild(b)},300)})();
