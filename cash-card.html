@@ -13,7 +13,7 @@ small{display:block;color:#14a08c}.ok{color:#0a8f5a}.bad{color:#c22a48}#log div{
 <label>بداية الشيفت<input type="datetime-local" name="start" required></label><label>نهاية الشيفت<input type="datetime-local" name="end" required></label>
 <label>العهدة<input name="float" value="2000" readonly></label>
 <label>كل الكاش في الدرج (شامل العهدة)<input name="drawer" data-sum required></label><label>إيصال الشبكة (مدى + إسبان)<input name="slip" data-sum required></label>
-<label>نقاط + أونلاين<input name="other" data-sum></label><label>الكاش في تقرير Z<input name="zcash" data-sum required></label><label>الفيزا في تقرير Z<input name="visaT" data-sum required></label>
+<label>نقاط + أونلاين<input name="other" data-sum></label><label>تحمّل تأمين/وصفتي/آجل مدفوع (كاش أو شبكة)<input name="copay" data-sum></label><label>تابي + تمارا<input name="tabby" data-sum></label><label>الكاش في تقرير Z<input name="zcash" data-sum required></label><label>الفيزا في تقرير Z<input name="visaT" data-sum required></label>
 <label>ملاحظة<input name="note"></label></div><button class="b">حفظ وإرسال</button></form></section>
 <section><b>تقفيلات هذا الجهاز</b><div id="log"></div></section>
 <section><details><summary>دخول حساب الإرسال</summary><div class="g"><input id="ue" type="email" placeholder="البريد"><input id="up" type="password" placeholder="كلمة المرور"></div><button class="b" type="button" id="ui">دخول</button> <small id="um"></small></details></section>
@@ -48,12 +48,12 @@ function build(data){
  data.forEach(function(e){if(e.data&&e.data.void)gone[e.kind+e.rid]=1});
  data.forEach(function(e){var k=e.kind+e.rid,x=e.data||{};if(gone[k]||seen[k]||(e.kind!=='cash'&&e.kind!=='dep'))return;seen[k]=1;
   var day=String(e.kind==='cash'?x.end||'':x.date||'').slice(0,10);if((a&&day<a)||(b&&day>b))return;
-  if(e.kind==='cash')S.push({br:e.branch,day:day,who:x.who||'',m:x.machine||'',sys:n(x.sys),cash:n(x.cashC),card:n(x.slip),other:n(x.other),diff:r2(n(x.cashC)+n(x.slip)+n(x.other)-n(x.sys)),note:x.note||'',zc:x.zcash?r2(n(x.drawer)-n(x.float)-n(x.zcash)):'',zv:x.visaT?r2(n(x.slip)-n(x.visaT)):''});
+  if(e.kind==='cash')S.push({br:e.branch,day:day,who:x.who||'',m:x.machine||'',sys:n(x.sys),cash:n(x.cashC),card:n(x.slip),other:n(x.other),diff:r2(n(x.cashC)+n(x.slip)+n(x.other)-n(x.sys)),note:x.note||'',cp:n(x.copay),tb:n(x.tabby),zc:x.zcash?r2(n(x.drawer)-n(x.float)-n(x.zcash)):'',zv:x.visaT?r2(n(x.slip)-n(x.visaT)):''});
   else D.push({br:e.branch,day:day,amount:n(x.amount)})});
  function group(name,key){var g={};S.forEach(function(x){var k=key(x),o=g[k]||(g[k]=[k,0,0,0,0,0,0,0]);o[1]++;o[2]+=x.sys;o[3]+=x.cash;o[4]+=x.card;o[5]+=x.other;o[6]+=Math.min(0,x.diff);o[7]+=Math.max(0,x.diff)});
   return [name,[[name,'عدد الشيفتات','المفروض','الكاش','الشبكة','نقاط/أونلاين','إجمالي العجز','إجمالي الزيادة']].concat(Object.keys(g).sort().map(function(k){return g[k].map(function(v){return typeof v==='number'?r2(v):v})}))]}
  sheets=[group('حسب الفرع',function(x){return x.br}),group('حسب الكاشير',function(x){return x.who}),group('حسب اليوم',function(x){return x.day}),
-  ['كل التقفيلات',[['الفرع','اليوم','الكاشير','الجهاز','المفروض','الكاش','الشبكة','نقاط/أونلاين','الفرق','ملاحظة','فرق الكاش عن Z','فرق الشبكة عن Z']].concat(S.map(function(x){return [x.br,x.day,x.who,x.m,x.sys,x.cash,x.card,x.other,x.diff,x.note,x.zc,x.zv]}))],
+  ['كل التقفيلات',[['الفرع','اليوم','الكاشير','الجهاز','المفروض','الكاش','الشبكة','نقاط/أونلاين','الفرق','ملاحظة','فرق الكاش عن Z','فرق الشبكة عن Z','التحمّل','تابي وتمارا']].concat(S.map(function(x){return [x.br,x.day,x.who,x.m,x.sys,x.cash,x.card,x.other,x.diff,x.note,x.zc,x.zv,x.cp,x.tb]}))],
   ['التوريدات',[['الفرع','اليوم','المبلغ']].concat(D.map(function(x){return [x.br,x.day,x.amount]}))]];
  msg('تقفيلات: '+S.length+' · توريدات: '+D.length);
  $('caR').innerHTML=sheets.map(function(s){return '<h3>'+s[0]+'</h3><div class="s"><table>'+s[1].map(function(r,i){var c=i?'td':'th';return '<tr>'+r.map(function(v){return '<'+c+'>'+esc(v)+'</'+c+'>'}).join('')+'</tr>'}).join('')+'</table></div>'}).join('')}
@@ -75,16 +75,20 @@ $('sheet').onchange=function(e){var f=e.target.files[0];if(!f)return;f.arrayBuff
 function send(x){if(!window.upSB)return Promise.resolve();return window.upSB.from('ops_events').insert({rid:x.id,kind:'cash',branch:x.branch,data:x}).then(function(r){if(!r.error){x.sent=1}else $('um').textContent=r.error.message;save()},function(){})}
 function save(){try{localStorage.setItem('cc_log',JSON.stringify(log.slice(-200)))}catch(e){}draw()}
 function res(l,v){v=Math.round(v*100)/100;var ok=Math.abs(v)<=0.05;return l+': <b class="'+(ok?'ok':'bad')+'">'+(ok?'مطابق':(v<0?'عجز ':'زيادة ')+Math.abs(v).toFixed(2))+'</b> '}
-function draw(){$('log').innerHTML=log.slice().reverse().map(function(x){return '<div>'+esc(x.start.replace('T',' '))+' ← '+esc(x.end.slice(11))+' · جهاز '+esc(x.machine)+' · '+esc(x.who)+'<br>'+res('مقابل المبيعات ('+x.sys.toFixed(2)+')',x.cashC+x.slip+x.other-x.sys)+'· '+res('كاش مقابل Z',x.cashC-x.zcash)+'· '+res('شبكة مقابل Z',x.slip-x.visaT)+(x.sent?'✅ اتبعتت':'<button class="b" data-id="'+esc(x.id)+'">إعادة الإرسال</button>')+'</div>'}).join('')||'لا توجد تقفيلات'}
-$('log').onclick=function(e){var x=log.filter(function(y){return y.id===e.target.dataset.id})[0];if(x)send(x)};
+function draw(){$('log').innerHTML=log.slice().reverse().map(function(x){return '<div>'+esc(x.start.replace('T',' '))+' ← '+esc(x.end.slice(11))+' · جهاز '+esc(x.machine)+' · '+esc(x.who)+'<br>'+summary(x)+(x.sent?'✅ اتبعتت':'<br><button class="b" data-id="'+esc(x.id)+'">إعادة الإرسال</button> <button class="b" data-edit data-id="'+esc(x.id)+'">تعديل</button>')+'</div>'}).join('')||'لا توجد تقفيلات'}
+$('log').onclick=function(e){var x=log.filter(function(y){return y.id===e.target.dataset.id})[0];if(!x)return;if(!e.target.hasAttribute('data-edit'))return send(x);log.splice(log.indexOf(x),1);save();[].forEach.call(F.elements,function(el){if(el.name&&x[el.name]!=null)el.value=el.name==='other'&&x.points!=null?x.points:x[el.name]});F.scrollIntoView()};
 F.onsubmit=function(e){e.preventDefault();var x={};new FormData(F).forEach(function(v,k){x[k]=String(v).trim()});
- var bad=['drawer','slip','other','zcash','visaT'].some(function(k){x[k]=sum(x[k]);return x[k]===null});if(bad)return alert('اكتب أرقام وعلامة + بس');
+ var bad=['drawer','slip','other','copay','tabby','zcash','visaT'].some(function(k){x[k]=sum(x[k]);return x[k]===null});if(bad)return alert('اكتب أرقام وعلامة + بس');
  if(x.end<=x.start)return alert('نهاية الشيفت لازم تكون بعد البداية');
  var ms=x.machine.split('+').map(Number),inv=rows.filter(function(r){return ms.indexOf(r.m)>-1&&r.at>=x.start&&r.at<=x.end});
  if(!inv.length)return alert('مفيش فواتير للشيفت ده. ارفع شيت المبيعات وراجع الوقت والجهاز');
  if(log.some(function(y){return y.start===x.start&&y.end===x.end&&y.branch===x.branch&&y.machine===x.machine}))return alert('التقفيلة دي متسجلة قبل كده');
- x.float=2000;x.cashC=+(x.drawer-2000).toFixed(2);x.sys=+inv.reduce(function(a,r){return a+(r.out?0:r.v)},0).toFixed(2);x.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);
- log.push(x);try{localStorage.setItem('cc_branch',x.branch)}catch(e){}save();send(x);F.reset();F.branch.value=x.branch};
+ x.points=x.other;x.other=+(x.points+x.tabby).toFixed(2);x.float=2000;x.cashC=+(x.drawer-2000).toFixed(2);x.sys=+inv.reduce(function(a,r){return a+(r.out?0:r.v)},0).toFixed(2);x.sales=x.sys;x.sys=+(x.sales+x.copay).toFixed(2);x.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);
+ review(x)};
+function summary(x){var zok=Math.abs(x.cashC-x.zcash)<=0.05&&Math.abs(x.slip-x.visaT)<=0.05,d=Math.round((x.cashC+x.slip+x.other-x.sys)*100)/100,sales=Math.abs(d)>0.05&&zok?'<b>الدرج والشبكة مطابقين لتقرير Z، وفيه فرق '+d.toFixed(2)+' عن شيت المبيعات ('+x.sys.toFixed(2)+') محتاج مراجعة</b> ':res('مقابل المبيعات ('+x.sys.toFixed(2)+')',d);return sales+'<br>'+res('كاش مقابل Z',x.cashC-x.zcash)+'· '+res('شبكة مقابل Z',x.slip-x.visaT)}
+var pend=null,box=document.createElement('section');box.hidden=true;F.parentNode.after(box);
+function review(x){pend=x;box.hidden=false;F.parentNode.hidden=true;box.innerHTML='<b>راجع قبل الإرسال</b><p>جهاز '+esc(x.machine)+' · كاش '+x.cashC.toFixed(2)+' · شبكة '+x.slip.toFixed(2)+' · نقاط '+x.points.toFixed(2)+' · تابي/تمارا '+x.tabby.toFixed(2)+' · تحمّل '+x.copay.toFixed(2)+' · Z كاش '+x.zcash.toFixed(2)+' · Z فيزا '+x.visaT.toFixed(2)+'</p><p>'+summary(x)+'</p><button class="b" data-a="edit">تعديل</button> <button class="b" data-a="ok">تأكيد وإرسال</button>';box.scrollIntoView()}
+box.onclick=function(e){var a=e.target.dataset.a;if(!a||!pend)return;var x=pend;pend=null;box.hidden=true;F.parentNode.hidden=false;if(a==='edit')return;log.push(x);try{localStorage.setItem('cc_branch',x.branch)}catch(er){}save();send(x);F.reset();F.branch.value=x.branch};
 $('ui').onclick=function(){if(!window.upSB)return;window.upSB.auth.signInWithPassword({email:$('ue').value.trim(),password:$('up').value}).then(function(r){$('up').value='';$('um').textContent=r.error?'تعذر الدخول':'تم الدخول'})};
 draw();
 })();
