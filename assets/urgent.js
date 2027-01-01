@@ -26,6 +26,16 @@ function excel(){
  var ws=XLSX.utils.json_to_sheet(k.map(function(c){var o=order[c];return {Branch:$('muB').value,MaterialNumber:c,GTIN:o.g,Name:o.n,NativeName:o.a,Qty:o.qty,Price:+o.p||0}})),wb=XLSX.utils.book_new();
  XLSX.utils.book_append_sheet(wb,ws,'Urgent Order');XLSX.writeFile(wb,'Urgent_Order_'+new Date().toISOString().slice(0,10)+'.xlsx');
 }
+function rmsCsv(){
+ var k=Object.keys(order);if(!k.length)return;
+ var lines=['MaterialNo,Quantity,Notes'].concat(k.map(function(c){
+  var mat=String(c).trim().replace(/^0+(?=.)/,'');
+  return mat+','+(order[c].qty||1)+',';
+ }));
+ var blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='RMS_Urgent_Order_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
 function load(){
  items=(window.UP_MI||[]).map(function(r){var p=r.p||'';return {c:r.c,g:r.g,n:r.n,a:r.a,p:p,s:norm(r.c+' '+r.g+' '+r.n+' '+r.a)}});results();
 }
@@ -34,7 +44,7 @@ function build(){
  st.textContent='#mu{position:fixed;inset:0;z-index:99990;overflow:auto;background:#f4f6fb;color:#23306e;font-family:Cairo,sans-serif;direction:rtl}#mu *{box-sizing:border-box;font-family:Cairo,sans-serif}#mu header{display:flex;justify-content:space-between;align-items:center;background:#23306e;color:#fff;padding:12px 18px;border-bottom:4px solid #f29420}#mu .muG{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;padding:14px}#mu section{background:#fff;border:1px solid #dbe3ef;border-radius:14px;padding:14px;min-width:0;overflow-x:auto}#mu input{border:1px solid #c9d4e6;border-radius:10px;padding:10px;font-size:16px;background:#fff;color:#23306e}#mu #muQ{width:100%}#mu button{border:0;border-radius:9px;padding:8px 14px;background:#14a08c;color:#fff;font-weight:800;cursor:pointer}#mu .muI{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e6ecf5}#mu .muI span,#mu .muI small{display:block;color:#5b688c}#mu table{width:100%;border-collapse:collapse;margin-top:8px}#mu th{background:#23306e;color:#fff;padding:8px}#mu td{padding:8px;border-bottom:1px solid #e6ecf5;font-weight:700}#mu td input{width:74px;padding:6px}#mu [data-del]{background:#c22a4a}';
  document.head.appendChild(st);
  box=document.createElement('div');box.id='mu';box.translate=false;
- box.innerHTML='<header><b>🚨 SMART URGENT DEMAND — طلبية يدوية</b><button id="muX">إغلاق</button></header><div class="muG"><section><h3>بحث في الأصناف</h3><input id="muQ" type="search" autocomplete="off" placeholder="اسم / كود / باركود"><div id="muR"></div></section><section><h3>الطلبية (<span id="muN"></span> صنف · <span id="muT"></span> SAR)</h3><label>الفرع <input id="muB" size="6"></label> <button id="muE">⬇ Excel</button> <button id="muC" style="background:#53657d">تفريغ</button><div id="muL"></div></section></div>';
+ box.innerHTML='<header><b>🚨 SMART URGENT DEMAND — طلبية يدوية</b><button id="muX">إغلاق</button></header><div class="muG"><section><h3>بحث في الأصناف</h3><input id="muQ" type="search" autocomplete="off" placeholder="اسم / كود / باركود"><div id="muR"></div></section><section><h3>الطلبية (<span id="muN"></span> صنف · <span id="muT"></span> SAR)</h3><label>الفرع <input id="muB" size="6"></label> <button id="muRms" style="background:#23306e">⬇ تصدير RMS (CSV)</button> <button id="muE">⬇ Excel</button> <button id="muC" style="background:#53657d">تفريغ</button><div id="muL"></div></section></div>';
  document.body.appendChild(box);
  /* the page stays as it is; the manual order is an extra feature opened by its own button */
  box.style.display='none';
@@ -47,6 +57,7 @@ function build(){
  box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
   if(b.id==='muX'){box.style.display='none';return}
   if(b.id==='muE')return excel();
+  if(b.id==='muRms')return rmsCsv();
   if(b.id==='muC'){if(b.textContent==='تفريغ'){b.textContent='اضغط للتأكيد';setTimeout(function(){b.textContent='تفريغ'},3000);return}order={};b.textContent='تفريغ'}
   var a=b.dataset.add,d=b.dataset.del;
   if(a){var x=items.filter(function(i){return i.c===a})[0];if(order[a])order[a].qty++;else order[a]={n:x.n,a:x.a,g:x.g,p:x.p,qty:1}}
