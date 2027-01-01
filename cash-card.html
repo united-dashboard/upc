@@ -964,7 +964,7 @@ t=setInterval(function(){var d=document.getElementById('dashboard'),l=document.g
 <script src="assets/opdata.js"></script>
 <script>window.UP_PAGE='ops';</script>
 <script src="assets/pages.js?v=4"></script>
-<script src="assets/app.js?v=17"></script>
+<script src="assets/app.js?v=18"></script>
 <style>
 #ops [data-tab]:not([data-tab="cash"]),#opClose,#upSideWrap,.opFab{display:none!important}
 #cashUp{position:fixed;bottom:16px;inset-inline-start:16px;z-index:100000;padding:12px 18px;border:0;border-radius:12px;background:#14a08c;color:#fff;font:700 14px Cairo,sans-serif;cursor:pointer}
@@ -1010,12 +1010,12 @@ function build(data){
  data.forEach(function(e){if(e.data&&e.data.void)gone[e.kind+e.rid]=1});
  data.forEach(function(e){var k=e.kind+e.rid,x=e.data||{};if(gone[k]||seen[k]||(e.kind!=='cash'&&e.kind!=='dep'))return;seen[k]=1;
   var day=String(e.kind==='cash'?x.end||'':x.date||'').slice(0,10);if((a&&day<a)||(b&&day>b))return;
-  if(e.kind==='cash')S.push({br:e.branch,day:day,who:x.who||'',m:x.machine||'',sys:n(x.sys),cash:n(x.cashC),card:n(x.slip),other:n(x.other),diff:r2(n(x.cashC)+n(x.slip)+n(x.other)-n(x.sys)),note:x.note||''});
+  if(e.kind==='cash')S.push({br:e.branch,day:day,who:x.who||'',m:x.machine||'',sys:n(x.sys),cash:n(x.cashC),card:n(x.slip),other:n(x.other),diff:r2(n(x.cashC)+n(x.slip)+n(x.other)-n(x.sys)),note:x.note||'',zc:x.zcash?r2(n(x.drawer)-n(x.float)-n(x.zcash)):'',zv:x.visaT?r2(n(x.slip)-n(x.visaT)):''});
   else D.push({br:e.branch,day:day,amount:n(x.amount)})});
  function group(name,key){var g={};S.forEach(function(x){var k=key(x),o=g[k]||(g[k]=[k,0,0,0,0,0,0,0]);o[1]++;o[2]+=x.sys;o[3]+=x.cash;o[4]+=x.card;o[5]+=x.other;o[6]+=Math.min(0,x.diff);o[7]+=Math.max(0,x.diff)});
   return [name,[[name,'عدد الشيفتات','المفروض','الكاش','الشبكة','نقاط/أونلاين','إجمالي العجز','إجمالي الزيادة']].concat(Object.keys(g).sort().map(function(k){return g[k].map(function(v){return typeof v==='number'?r2(v):v})}))]}
  sheets=[group('حسب الفرع',function(x){return x.br}),group('حسب الكاشير',function(x){return x.who}),group('حسب اليوم',function(x){return x.day}),
-  ['كل التقفيلات',[['الفرع','اليوم','الكاشير','الجهاز','المفروض','الكاش','الشبكة','نقاط/أونلاين','الفرق','ملاحظة']].concat(S.map(function(x){return [x.br,x.day,x.who,x.m,x.sys,x.cash,x.card,x.other,x.diff,x.note]}))],
+  ['كل التقفيلات',[['الفرع','اليوم','الكاشير','الجهاز','المفروض','الكاش','الشبكة','نقاط/أونلاين','الفرق','ملاحظة','فرق الكاش عن Z','فرق الشبكة عن Z']].concat(S.map(function(x){return [x.br,x.day,x.who,x.m,x.sys,x.cash,x.card,x.other,x.diff,x.note,x.zc,x.zv]}))],
   ['التوريدات',[['الفرع','اليوم','المبلغ']].concat(D.map(function(x){return [x.br,x.day,x.amount]}))]];
  msg('تقفيلات: '+S.length+' · توريدات: '+D.length);
  $('caR').innerHTML=sheets.map(function(s){return '<h3>'+s[0]+'</h3><div class="s"><table>'+s[1].map(function(r,i){var c=i?'td':'th';return '<tr>'+r.map(function(v){return '<'+c+'>'+esc(v)+'</'+c+'>'}).join('')+'</tr>'}).join('')+'</table></div>'}).join('')}
